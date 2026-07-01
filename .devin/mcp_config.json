@@ -1,0 +1,112 @@
+{
+  "mcpServers": {
+    "context7": {
+      "url": "https://mcp.context7.com/mcp",
+      "transport": "http"
+    },
+    "zoolibots": {
+      "url": "http://localhost:3000/mcp",
+      "transport": "http",
+      "headers": {
+        "Authorization": "Bearer ${DEV_API_KEY}"
+      }
+    },
+    "chrome-devtools": {
+      "command": "cmd",
+      "args": ["/c", "npx", "-y", "chrome-devtools-mcp@1.13.0"],
+      "transport": "stdio"
+    },
+    "playwright": {
+      "command": "cmd",
+      "args": ["/c", "npx", "-y", "@playwright/mcp@0.0.85", "--browser", "chrome", "--headless"],
+      "transport": "stdio"
+    },
+    "fetch": {
+      "command": "C:/Users/meetc/AppData/Local/hermes/bin/uvx.exe",
+      "args": ["mcp-server-fetch"],
+      "transport": "stdio"
+    },
+    "filesystem": {
+      "command": "cmd",
+      "args": ["/c", "npx", "-y", "@modelcontextprotocol/server-filesystem@2.3.0", "C:/Users/meetc/Projects"],
+      "transport": "stdio"
+    },
+    "sequential-thinking": {
+      "command": "cmd",
+      "args": ["/c", "npx", "-y", "@modelcontextprotocol/server-sequential-thinking@2.1.1"],
+      "transport": "stdio"
+    },
+    "memory": {
+      "command": "cmd",
+      "args": ["/c", "npx", "-y", "@modelcontextprotocol/server-memory"],
+      "transport": "stdio"
+    },
+    "git": {
+      "command": "C:/Users/meetc/AppData/Local/hermes/bin/uvx.exe",
+      "args": ["mcp-server-git"],
+      "transport": "stdio"
+    },
+    "docker": {
+      "command": "C:/Users/meetc/AppData/Local/hermes/bin/uvx.exe",
+      "args": ["mcp-server-docker"],
+      "transport": "stdio"
+    },
+    "github": {
+      "command": "cmd",
+      "args": ["/c", "npx", "-y", "@modelcontextprotocol/server-github"],
+      "transport": "stdio",
+      "env": {
+        "GITHUB_PERSONAL_ACCESS_TOKEN": "${GITHUB_TOKEN}"
+      }
+    },
+    "postgres": {
+      "command": "cmd",
+      "args": ["/c", "npx", "-y", "@modelcontextprotocol/server-postgres", "${POSTGRES_URL}"],
+      "transport": "stdio"
+    },
+    "sqlite": {
+      "command": "cmd",
+      "args": ["/c", "npx", "-y", "@modelcontextprotocol/server-sqlite", "--db-path", "C:/Users/meetc/Projects/Zoolibots/data/local.db"],
+      "transport": "stdio"
+    },
+    "brave-search": {
+      "command": "cmd",
+      "args": ["/c", "npx", "-y", "@modelcontextprotocol/server-brave-search"],
+      "transport": "stdio",
+      "env": {
+        "BRAVE_API_KEY": "${BRAVE_API_KEY}"
+      }
+    },
+    "puppeteer": {
+      "command": "cmd",
+      "args": ["/c", "npx", "-y", "@modelcontextprotocol/server-puppeteer"],
+      "transport": "stdio"
+    },
+    "semgrep": {
+      "command": "C:/Users/meetc/AppData/Local/hermes/bin/uvx.exe",
+      "args": ["semgrep-mcp"],
+      "transport": "stdio"
+    },
+    "trivy": {
+      "command": "C:/Users/meetc/AppData/Local/hermes/bin/uvx.exe",
+      "args": ["trivy-mcp"],
+      "transport": "stdio"
+    },
+    "gitguardian": {
+      "command": "C:/Users/meetc/AppData/Local/hermes/bin/uvx.exe",
+      "args": ["gitguardian-mcp"],
+      "transport": "stdio",
+      "env": {
+        "GITGUARDIAN_API_KEY": "${GITGUARDIAN_API_KEY}"
+      }
+    },
+    "snyk": {
+      "command": "cmd",
+      "args": ["/c", "npx", "-y", "snyk-mcp"],
+      "transport": "stdio",
+      "env": {
+        "SNYK_TOKEN": "${SNYK_TOKEN}"
+      }
+    }
+  }
+}

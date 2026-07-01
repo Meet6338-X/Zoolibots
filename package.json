@@ -1,0 +1,32 @@
+{
+  "name": "zoolibots",
+  "version": "0.1.0",
+  "bin": {
+    "zoolibots": "./src/cli/index.ts"
+  },
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "node --watch src/index.ts",
+    "start": "node src/index.ts",
+    "cli": "node src/cli/index.ts",
+    "build": "bun build src/index.ts src/cli/index.ts --outdir dist --target node",
+    "typecheck": "bun check",
+    "db:setup": "node src/db/setup.ts",
+    "db:migrate": "node -e \"import('./src/db/client.ts').then(m=>m.migrate()).then(r=>console.log(r.length?'applied: '+r.join(', '):'up to date'))\""
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "@types/node": "^24.0.0"
+  },
+  "dependencies": {
+    "@ai-sdk/anthropic": "^4.0.112",
+    "@ai-sdk/google": "^4.0.129",
+    "@ai-sdk/openai": "^4.0.126",
+    "@hono/node-server": "^2.1.11",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "ai": "^7.0.186",
+    "hono": "^4.13.23",
+    "postgres": "^4.2.0"
+  }
+}
