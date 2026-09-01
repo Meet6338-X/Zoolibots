@@ -97,7 +97,8 @@ while ($d -le $end) {
       '}',
       ''
     )
-    Set-Content -Path $file -Value $lines -Encoding UTF8
+    $text = [string]::Join([Environment]::NewLine, $lines)
+    Set-Content -Path $file -Value $text -Encoding UTF8
 
     git add $file | Out-Null
     $hour = 9 + (($n * 5) % 9)
