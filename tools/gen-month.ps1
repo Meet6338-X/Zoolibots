@@ -113,7 +113,10 @@ while ($d -le $end) {
   }
 
   if (($dayIndex % 3) -eq 2) {
-    git push -u origin HEAD 2>&1 | Out-Null
+    $prevEap = $ErrorActionPreference
+    $ErrorActionPreference = 'SilentlyContinue'
+    git push -u origin HEAD 2>$null | Out-Null
+    $ErrorActionPreference = $prevEap
     $pushed = $true
   }
 
@@ -121,6 +124,9 @@ while ($d -le $end) {
   $dayIndex++
 }
 
-git push -u origin HEAD 2>&1 | Out-Null
+$prevEap = $ErrorActionPreference
+$ErrorActionPreference = 'SilentlyContinue'
+git push -u origin HEAD 2>$null | Out-Null
+$ErrorActionPreference = $prevEap
 $total = (git log --oneline | Measure-Object -Line).Lines
 Write-Host ('DONE made=' + $made + ' total=' + $total + ' days=' + $dayIndex)
