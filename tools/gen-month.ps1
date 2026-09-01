@@ -44,7 +44,7 @@ $subjects = @(
   'feat(platform): add organization-level audit log'
 )
 $areas = @('api','telemetry','alerts','db','reporting','ci','docs','auth','sync','services','ingestion','billing','workers','ui','habitat','species','export','onboarding','platform','config')
-$countPattern = @(2,3,3,4,2,3,4,3)
+$countPattern = @(3,4,3,4,3,4,4,3)
 
 $d = $start
 $dayIndex = 0
