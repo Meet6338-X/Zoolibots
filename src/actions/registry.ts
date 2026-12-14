@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
-import { fileURLToPath } from "node:url";
+import { PROJECT_ROOT } from "../paths.ts";
 
 export interface ActionEntry {
   /** e.g. "tier-1-llm/outreach-sequence" */
@@ -16,7 +16,7 @@ export interface ActionEntry {
   body: string;
 }
 
-const ACTIONS_ROOT = fileURLToPath(new URL("../../actions", import.meta.url));
+const ACTIONS_ROOT = join(PROJECT_ROOT, "actions");
 
 function parseFrontmatter(raw: string) {
   const match = raw.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n([\s\S]*)$/);

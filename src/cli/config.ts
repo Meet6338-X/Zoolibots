@@ -1,5 +1,6 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
+import { join } from "node:path";
+import { PROJECT_ROOT } from "../paths.ts";
 import { col } from "./ui.ts";
 
 export type Provider = "openai" | "anthropic" | "google";
@@ -10,7 +11,7 @@ export const PROVIDERS: { id: Provider; label: string; envKey: string; model: st
   { id: "google", label: "Google (Gemini)", envKey: "GOOGLE_GENERATIVE_AI_API_KEY", model: "gemini-2.0-flash" },
 ];
 
-const ENV_PATH = fileURLToPath(new URL("../../.env", import.meta.url));
+const ENV_PATH = join(PROJECT_ROOT, ".env");
 
 /** Load .env from project root if present (Node 20.12+). */
 export function loadEnv() {

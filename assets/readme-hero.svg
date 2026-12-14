@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="560" viewBox="0 0 1600 560" role="img" aria-label="Zoolibots — business operations AI platform">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#03050C"/>
+      <stop offset="0.55" stop-color="#071029"/>
+      <stop offset="1" stop-color="#0B1230"/>
+    </linearGradient>
+    <linearGradient id="cobalt" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#1D63FF"/>
+      <stop offset="0.55" stop-color="#38BDF8"/>
+      <stop offset="1" stop-color="#E2E8F0"/>
+    </linearGradient>
+    <linearGradient id="ice" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#93C5FD"/>
+      <stop offset="1" stop-color="#E2E8F0"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.18" cy="0.15" r="0.7">
+      <stop offset="0" stop-color="#1D63FF" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#1D63FF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow2" cx="0.9" cy="0.9" r="0.6">
+      <stop offset="0" stop-color="#38BDF8" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#38BDF8" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#93C5FD" stroke-opacity="0.07" stroke-width="1"/>
+    </pattern>
+    <filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="18"/>
+    </filter>
+  </defs>
+
+  <rect width="1600" height="560" fill="url(#bg)"/>
+  <rect width="1600" height="560" fill="url(#glow)"/>
+  <rect width="1600" height="560" fill="url(#glow2)"/>
+  <rect width="1600" height="560" fill="url(#grid)"/>
+
+  <g opacity="0.85">
+    <circle cx="1230" cy="170" r="220" fill="#1D63FF" opacity="0.10" filter="url(#soft)"/>
+    <circle cx="1380" cy="430" r="160" fill="#38BDF8" opacity="0.08" filter="url(#soft)"/>
+  </g>
+
+  <g font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+    <g transform="translate(80 64)">
+      <rect x="0" y="0" width="300" height="38" rx="19" fill="#1D63FF" fill-opacity="0.14" stroke="#1D63FF" stroke-opacity="0.55"/>
+      <circle cx="22" cy="19" r="5" fill="#38BDF8"/>
+      <text x="38" y="25" font-size="15" font-weight="700" fill="#BFDBFE" letter-spacing="2.4">V4.1 · BUSINESS OPERATIONS AI</text>
+    </g>
+
+    <text x="78" y="248" font-size="148" font-weight="800" fill="#FFFFFF" letter-spacing="-6">ZOOLI<tspan fill="url(#cobalt)">BOTS</tspan></text>
+
+    <text x="82" y="316" font-size="32" font-weight="600" fill="#93C5FD">Your business operations team in one command.</text>
+    <text x="82" y="356" font-size="19" font-weight="500" fill="#E2E8F0" fill-opacity="0.62">66 expert skills · 22 executable actions · 13 domains · MCP-native · credit-metered</text>
+
+    <g transform="translate(82 404)">
+      <g>
+        <rect width="132" height="46" rx="12" fill="#0B1230" stroke="#1D63FF" stroke-opacity="0.5"/>
+        <text x="66" y="29" text-anchor="middle" font-size="17" font-weight="800" fill="#E2E8F0">66 SKILLS</text>
+      </g>
+      <g transform="translate(146 0)">
+        <rect width="140" height="46" rx="12" fill="#0B1230" stroke="#38BDF8" stroke-opacity="0.5"/>
+        <text x="70" y="29" text-anchor="middle" font-size="17" font-weight="800" fill="#E2E8F0">22 ACTIONS</text>
+      </g>
+      <g transform="translate(300 0)">
+        <rect width="128" height="46" rx="12" fill="#0B1230" stroke="#93C5FD" stroke-opacity="0.4"/>
+        <text x="64" y="29" text-anchor="middle" font-size="17" font-weight="800" fill="#E2E8F0">13 DOMAINS</text>
+      </g>
+      <g transform="translate(442 0)">
+        <rect width="142" height="46" rx="12" fill="#0B1230" stroke="#E2E8F0" stroke-opacity="0.3"/>
+        <text x="71" y="29" text-anchor="middle" font-size="17" font-weight="800" fill="#E2E8F0">6 MCP TOOLS</text>
+      </g>
+      <g transform="translate(598 0)">
+        <rect width="96" height="46" rx="12" fill="#0B1230" stroke="#E2E8F0" stroke-opacity="0.3"/>
+        <text x="48" y="29" text-anchor="middle" font-size="17" font-weight="800" fill="#E2E8F0">1 CLI</text>
+      </g>
+    </g>
+
+    <g transform="translate(1040 118)">
+      <rect width="480" height="320" rx="20" fill="#050914" stroke="#1D63FF" stroke-opacity="0.45"/>
+      <rect x="1" y="1" width="478" height="48" rx="19" fill="#0B1230" stroke="#1D63FF" stroke-opacity="0.25"/>
+      <circle cx="26" cy="25" r="6" fill="#FF5F57"/>
+      <circle cx="48" cy="25" r="6" fill="#FEBC2E"/>
+      <circle cx="70" cy="25" r="6" fill="#28C840"/>
+      <text x="98" y="30" font-size="14" font-weight="600" fill="#93C5FD" letter-spacing="1.5">ZOOLIBOTS TERMINAL</text>
+
+      <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="18">
+        <text x="30" y="92" fill="#38BDF8">$ zoolibots action outreach-sequence</text>
+        <text x="30" y="126" fill="#E2E8F0" fill-opacity="0.75">  "SaaS founders, India, 50 leads"</text>
+        <text x="30" y="168" fill="#28C840">✓ 7-touch sequence generated</text>
+        <text x="30" y="200" fill="#93C5FD">  -2 credits · balance 998</text>
+        <text x="30" y="242" fill="#38BDF8">$ zoolibots mcp</text>
+        <text x="30" y="276" fill="#28C840">✓ 6 tools online · streamable HTTP</text>
+        <text x="30" y="308" fill="#E2E8F0" fill-opacity="0.55" font-size="15">skills + actions + credits, one balance</text>
+      </g>
+    </g>
+
+    <text x="82" y="508" font-size="14" font-weight="700" fill="#93C5FD" letter-spacing="2.6" fill-opacity="0.7">MARKET · SELL · MONEY · RUN</text>
+    <text x="1520" y="508" text-anchor="end" font-size="14" font-weight="700" fill="#93C5FD" letter-spacing="2.6" fill-opacity="0.7">BUILT FOR OPERATORS WHO REFUSE TO STAY SMALL</text>
+  </g>
+</svg>

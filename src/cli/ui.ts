@@ -82,7 +82,7 @@ export function banner() {
       "\n" +
       pad +
       "  " +
-      col.dim("business operations cli — 56 skills, one command") +
+      col.dim("business operations cli — 66 skills, one command") +
       "\n",
   );
 }

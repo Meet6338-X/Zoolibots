@@ -1,25 +1,47 @@
 {
   "name": "zoolibots",
-  "version": "2.4.0",
-  "description": "Wildlife monitoring and conservation platform utilities",
+  "version": "4.1.0",
+  "description": "Business-operations AI platform: 66 expert skills, 22 executable actions, MCP server, CLI, and metered credits.",
   "type": "module",
-  "main": "src/index.ts",
-  "license": "MIT",
+  "main": "dist/index.js",
+  "bin": {
+    "zoolibots": "dist/cli/index.js"
+  },
+  "files": [
+    "dist",
+    "skills",
+    "actions",
+    "db",
+    "README.md",
+    "LICENSE"
+  ],
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
-    "start": "tsx src/index.ts",
-    "build": "tsc",
+    "dev": "bun --watch src/index.ts",
+    "start": "node src/index.ts",
+    "cli": "node src/cli/index.ts",
+    "build": "bun build src/index.ts --target node --packages external --outdir dist && bun build src/cli/index.ts --target node --packages external --outdir dist/cli",
     "typecheck": "tsc --noEmit",
-    "test": "bun test"
+    "test": "bun test",
+    "db:setup": "bun src/db/setup.ts"
   },
   "dependencies": {
+    "@ai-sdk/anthropic": "^4.0.112",
+    "@ai-sdk/google": "^4.0.129",
+    "@ai-sdk/openai": "^4.0.126",
+    "@hono/node-server": "^2.1.11",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "ai": "^7.0.186",
+    "hono": "^4.13.23",
+    "postgres": "^4.2.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@types/node": "^20.11.0",
-    "tsx": "^4.7.0",
-    "typescript": "^5.4.0"
-  },
-  "engines": {
-    "node": ">=20"
+    "@types/bun": "latest",
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.3"
   }
 }

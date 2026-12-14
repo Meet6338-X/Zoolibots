@@ -1,6 +1,18 @@
-export const mission = 'To empower wildlife conservation through intelligent bot technology';
-export const version = '1.0.0';
-export const supportedSpecies = ['elephant', 'tiger', 'rhino', ' giraffe', 'zebra'];
-export const coreFeatures = ['tracking', 'behavior analysis', 'habitat monitoring', 'data logging'];
+import { serve } from "@hono/node-server";
+import { app } from "./app.ts";
+import { loadEnv } from "./env.ts";
+import { ZOOLIBOTS_VERSION } from "./version.ts";
 
-export default { mission, version, supportedSpecies, coreFeatures };
+loadEnv();
+
+const port = Number(process.env.PORT ?? 3000);
+const hostname = process.env.HOST ?? "0.0.0.0";
+
+serve({ fetch: app.fetch, port, hostname }, (info) => {
+  console.log(`Zoolibots v${ZOOLIBOTS_VERSION} listening on http://${hostname}:${info.port}`);
+  console.log(`  health   http://localhost:${info.port}/health`);
+  console.log(`  catalog  http://localhost:${info.port}/v1/catalog`);
+  console.log(`  mcp      http://localhost:${info.port}/mcp`);
+});
+
+export { app };

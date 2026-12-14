@@ -1,30 +1,42 @@
 {
   "compilerOptions": {
-    // Environment setup & latest features
     "lib": ["ESNext"],
     "target": "ESNext",
     "module": "Preserve",
     "moduleDetection": "force",
     "jsx": "react-jsx",
     "allowJs": true,
-    "types": ["node"],
+    "types": ["node", "bun"],
 
-    // Bundler mode
     "moduleResolution": "bundler",
     "allowImportingTsExtensions": true,
     "verbatimModuleSyntax": true,
     "noEmit": true,
 
-    // Best practices
     "strict": true,
     "skipLibCheck": true,
     "noFallthroughCasesInSwitch": true,
     "noUncheckedIndexedAccess": true,
     "noImplicitOverride": true,
 
-    // Some stricter flags (disabled by default)
     "noUnusedLocals": false,
     "noUnusedParameters": false,
     "noPropertyAccessFromIndexSignature": false
-  }
+  },
+  "include": [
+    "src/app.ts",
+    "src/index.ts",
+    "src/env.ts",
+    "src/paths.ts",
+    "src/version.ts",
+    "src/cli/**/*.ts",
+    "src/actions/registry.ts",
+    "src/actions/runner.ts",
+    "src/credits/**/*.ts",
+    "src/db/client.ts",
+    "src/db/setup.ts",
+    "src/mcp/**/*.ts",
+    "test/**/*.ts"
+  ],
+  "exclude": ["node_modules", "dist", "promo-video", "outputs"]
 }

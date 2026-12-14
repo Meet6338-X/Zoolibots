@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
-import { fileURLToPath } from "node:url";
+import { PROJECT_ROOT } from "../paths.ts";
 
 export interface SkillEntry {
   /** e.g. "marketing/seo-content" */
@@ -13,7 +13,7 @@ export interface SkillEntry {
   body: string;
 }
 
-const SKILLS_ROOT = fileURLToPath(new URL("../../skills", import.meta.url));
+const SKILLS_ROOT = join(PROJECT_ROOT, "skills");
 
 function parseFrontmatter(raw: string): { name: string; description: string; body: string } {
   const match = raw.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n([\s\S]*)$/);
