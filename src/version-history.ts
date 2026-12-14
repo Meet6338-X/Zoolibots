@@ -1,0 +1,1 @@
+export const ZOOLIBOTS_VERSION_HISTORY = [{ version: '1.0.0', date: '2026-07-01', features: ['Initial release'] }, { version: '1.1.0', date: '2026-07-15', features: ['Bug fixes'] }, { version: '2.0.0', date: '2026-08-01', features: ['Major refactor'] }];
