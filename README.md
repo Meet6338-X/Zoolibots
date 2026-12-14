@@ -14,7 +14,7 @@
 
 <p align="center">
   <a href="https://github.com/Meet6338-X/Zoolibots/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/Meet6338-X/Zoolibots/actions/workflows/ci.yml/badge.svg" /></a>
-  <a href="https://github.com/Meet6338-X/Zoolibots/releases"><img alt="Version 4.1.0" src="https://img.shields.io/badge/version-4.1.0-1D63FF?style=for-the-badge" /></a>
+  <a href="https://github.com/Meet6338-X/Zoolibots/releases/tag/v4.1.0"><img alt="Version 4.1.0" src="https://img.shields.io/badge/version-4.1.0-1D63FF?style=for-the-badge" /></a>
   <a href="LICENSE"><img alt="License Apache 2.0" src="https://img.shields.io/badge/license-Apache_2.0-0B2FA8?style=for-the-badge&logo=apache" /></a>
   <a href="https://www.typescriptlang.org/"><img alt="TypeScript 5.9" src="https://img.shields.io/badge/TypeScript-5.9-3178C6?style=for-the-badge&logo=typescript&logoColor=white" /></a>
   <a href="https://bun.sh/"><img alt="Bun 1.4" src="https://img.shields.io/badge/Bun-1.4-000000?style=for-the-badge&logo=bun&logoColor=white" /></a>
@@ -45,17 +45,15 @@
 ## Zoolibots v4.1 launch film
 
 <p align="center">
-  <video controls muted playsinline width="100%" poster="https://raw.githubusercontent.com/Meet6338-X/Zoolibots/main/promo-video/renders/zoolibots-v4-poster.jpg">
-    <source src="https://raw.githubusercontent.com/Meet6338-X/Zoolibots/main/promo-video/renders/zoolibots-v4-1min.mp4" type="video/mp4" />
-    <a href="https://raw.githubusercontent.com/Meet6338-X/Zoolibots/main/promo-video/renders/zoolibots-v4-1min.mp4">
-      <img src="https://raw.githubusercontent.com/Meet6338-X/Zoolibots/main/promo-video/renders/zoolibots-v4-poster.jpg" alt="Watch the Zoolibots v4.1 launch film" width="100%" />
-    </a>
-  </video>
+  <a href="https://github.com/Meet6338-X/Zoolibots/releases/download/v4.1.0/zoolibots-v4-1min.mp4">
+    <img src="https://raw.githubusercontent.com/Meet6338-X/Zoolibots/main/promo-video/renders/zoolibots-v4-poster.jpg" alt="Watch the Zoolibots v4.1 launch film" width="100%" />
+  </a>
 </p>
 
 <p align="center">
   <strong>v4.1 · 60 seconds · 1920×1080 · 60 fps · H.264/AAC</strong><br />
-  <a href="promo-video/renders/zoolibots-v4-1min.mp4">Download the MP4</a> ·
+  <a href="https://github.com/Meet6338-X/Zoolibots/releases/download/v4.1.0/zoolibots-v4-1min.mp4">Watch / Download the MP4</a> ·
+  <a href="https://github.com/Meet6338-X/Zoolibots/releases/tag/v4.1.0">GitHub Release v4.1.0</a> ·
   <a href="promo-video/remotion">Remotion source</a> ·
   <a href="promo-video/script/v3-script.md">Shot script</a>
 </p>
@@ -999,7 +997,7 @@ bun run render     # write ../renders/zoolibots-full.mp4
 
 | Version | File | Length | Size |
 |---|---|---:|---:|
-| v4.1 launch film | `promo-video/renders/zoolibots-v4-1min.mp4` | 60.5s | 9.26 MB |
+| v4.1 launch film | [`zoolibots-v4-1min.mp4`](https://github.com/Meet6338-X/Zoolibots/releases/download/v4.1.0/zoolibots-v4-1min.mp4) | 60.5s | 9.26 MB |
 | v3 buyer film | `promo-video/renders/zoolibots-v3.mp4` | 1:57 | 16.75 MB |
 | v2 buyer film | `promo-video/renders/zoolibots-v2.mp4` | 2:05 | 20.50 MB |
 | Full project film | `promo-video/renders/zoolibots-full.mp4` | 2:45 | 34.74 MB |
