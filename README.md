@@ -45,17 +45,12 @@
 ## Zoolibots v4.1 launch film
 
 <p align="center">
-  <a href="promo-video/renders/zoolibots-v4-1min.mp4">
-    <img src="promo-video/renders/zoolibots-v4-preview.webp" alt="Zoolibots v4.1 launch film" width="100%" />
-  </a>
-</p>
-
-<p align="center">
-  <strong>v4.1 · 60 seconds · 1920×1080 · 60 fps · H.264/AAC</strong><br />
-  <a href="promo-video/renders/zoolibots-v4-1min.mp4">Watch MP4 (repo)</a> ·
-  <a href="https://github.com/Meet6338-X/Zoolibots/releases/download/v4.1.0/zoolibots-v4-1min.mp4">Download MP4 (Release)</a> ·
-  <a href="promo-video/remotion">Remotion source</a> ·
-  <a href="promo-video/script/v3-script.md">Shot script</a>
+  <video controls playsinline width="100%" poster="promo-video/renders/zoolibots-v4-poster.jpg">
+    <source src="https://media.githubusercontent.com/media/Meet6338-X/Zoolibots/main/promo-video/renders/zoolibots-v4-1min.mp4" type="video/mp4" />
+    <a href="https://github.com/Meet6338-X/Zoolibots/releases/download/v4.1.0/zoolibots-v4-1min.mp4">
+      <img src="promo-video/renders/zoolibots-v4-preview.webp" alt="Zoolibots v4.1 launch film (click for MP4 with audio)" width="100%" />
+    </a>
+  </video>
 </p>
 
 > One machine. One team. Your business, 24/7.
