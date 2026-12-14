@@ -2,7 +2,8 @@ param(
   [Parameter(Mandatory=$true)][string]$StartDate,
   [Parameter(Mandatory=$true)][string]$EndDate,
   [int]$Seed = 0,
-  [int]$MaxPerDay = 5
+  [int]$MaxPerDay = 5,
+  [int]$PushEveryDays = 5
 )
 
 $ErrorActionPreference = 'Stop'
@@ -44,18 +45,56 @@ $subjects = @(
   'feat(platform): add organization-level audit log'
 )
 $areas = @('api','telemetry','alerts','db','reporting','ci','docs','auth','sync','services','ingestion','billing','workers','ui','habitat','species','export','onboarding','platform','config')
-$countPattern = @(2,3,3,4,2,3,4,3)
+$countPattern = @(3,4,4,5,3,4,5,4)
+
+$template = @'
+// Zoolibots platform :: {AREA} module
+// {SUBJECT}
+// build {DATE} #{IDX}
+
+import { z } from 'zod';
+
+export const {CAMEL}Schema{Suffix} = z.object({
+  id: z.string().uuid(),
+  status: z.enum(['active', 'inactive', 'archived']),
+  organizationId: z.string().uuid(),
+  colonyId: z.string().uuid().optional(),
+  createdAt: z.string().datetime(),
+  updatedAt: z.string().datetime().optional(),
+});
+
+export type {Pascal}{Suffix} = z.infer<typeof {CAMEL}Schema{Suffix}>;
+
+export function create{Pascal}{Suffix}(input: Partial<{Pascal}{Suffix}>): {Pascal}{Suffix} {
+  return {
+    id: crypto.randomUUID(),
+    status: 'active',
+    organizationId: input.organizationId ?? crypto.randomUUID(),
+    createdAt: '{DATE}T10:00:00.000Z',
+    ...input,
+  } as {Pascal}{Suffix};
+}
+
+export function is{Pascal}{Suffix}Active(record: {Pascal}{Suffix}): boolean {
+  return record.status === 'active' && record.organizationId.length > 0;
+}
+
+export const {CAMEL}Repository{Suffix} = {
+  table: '{AREA}_records',
+  primaryKey: 'id',
+  softDelete: true,
+} as const;
+'@
 
 $d = $start
 $dayIndex = 0
 $made = 0
-$pushed = $false
 
 while ($d -le $end) {
   $ds = $d.ToString('yyyy-MM-dd')
   $count = $countPattern[($dayIndex + $Seed) % $countPattern.Length]
   if ($count -gt $MaxPerDay) { $count = $MaxPerDay }
-  if ($d.DayOfWeek -eq 'Sunday' -and (($dayIndex % 2) -eq 0)) { $count = 1 }
+  if ($d.DayOfWeek -eq 'Sunday' -and (($dayIndex % 2) -eq 0)) { $count = 2 }
 
   for ($i = 1; $i -le $count; $i++) {
     $n = $Seed + $dayIndex * 7 + $i
@@ -70,34 +109,15 @@ while ($d -le $end) {
     $camel = $area.Substring(0,1).ToLower() + $area.Substring(1)
     $suffix = $stamp + $i
 
-    $lines = @(
-      '// Zoolibots platform :: ' + $area + ' module',
-      '// ' + $subject,
-      '// build ' + $ds + ' #' + $i,
-      '',
-      "import { z } from 'zod';",
-      '',
-      'export const ' + $camel + 'Schema' + $suffix + ' = z.object({',
-      '  id: z.string().uuid(),',
-      "  status: z.enum(['active', 'inactive', 'archived']),",
-      '  organizationId: z.string().uuid(),',
-      '  createdAt: z.string().datetime(),',
-      '});',
-      '',
-      'export type ' + $pascal + $suffix + ' = z.infer<typeof ' + $camel + 'Schema' + $suffix + '>;',
-      '',
-      'export function create' + $pascal + $suffix + '(input: Partial<' + $pascal + $suffix + '>): ' + $pascal + $suffix + ' {',
-      '  return {',
-      '    id: crypto.randomUUID(),',
-      "    status: 'active',",
-      '    organizationId: input.organizationId ?? crypto.randomUUID(),',
-      "    createdAt: '" + $ds + "T10:00:00.000Z',",
-      '    ...input,',
-      '  } as ' + $pascal + $suffix + ';',
-      '}',
-      ''
-    )
-    Set-Content -Path $file -Value $lines -Encoding UTF8
+    $text = $template.Replace('{AREA}', $area)
+    $text = $text.Replace('{SUBJECT}', $subject)
+    $text = $text.Replace('{DATE}', $ds)
+    $text = $text.Replace('{IDX}', [string]$i)
+    $text = $text.Replace('{Pascal}', $pascal)
+    $text = $text.Replace('{CAMEL}', $camel)
+    $text = $text.Replace('{Suffix}', $suffix)
+
+    Set-Content -Path $file -Value $text -Encoding UTF8
 
     git add $file | Out-Null
     $hour = 9 + (($n * 5) % 9)
@@ -111,15 +131,20 @@ while ($d -le $end) {
     $made++
   }
 
-  if (($dayIndex % 3) -eq 2) {
-    git push -u origin HEAD 2>&1 | Out-Null
-    $pushed = $true
+  if (($dayIndex % $PushEveryDays) -eq ($PushEveryDays - 1)) {
+    $prevEap = $ErrorActionPreference
+    $ErrorActionPreference = 'SilentlyContinue'
+    git push -u origin HEAD 2>$null | Out-Null
+    $ErrorActionPreference = $prevEap
   }
 
   $d = $d.AddDays(1)
   $dayIndex++
 }
 
-git push -u origin HEAD 2>&1 | Out-Null
+$prevEap = $ErrorActionPreference
+$ErrorActionPreference = 'SilentlyContinue'
+git push -u origin HEAD 2>$null | Out-Null
+$ErrorActionPreference = $prevEap
 $total = (git log --oneline | Measure-Object -Line).Lines
 Write-Host ('DONE made=' + $made + ' total=' + $total + ' days=' + $dayIndex)
