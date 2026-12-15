@@ -1,7 +1,7 @@
+import { db } from '../db/client';
+
 export const searchAnimals = async (query: string) => {
-  const result = await db.query(
-    \SELECT * FROM animals WHERE species ILIKE \ OR name ILIKE \\,
-    [\%\\%]
-  );
-  return result.rows;
+  const sql = db();
+  const pattern = `%${query}%`;
+  return sql`SELECT * FROM animals WHERE species ILIKE ${pattern} OR name ILIKE ${pattern}`;
 };

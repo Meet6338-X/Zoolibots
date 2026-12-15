@@ -44,9 +44,22 @@ export async function purchase(userId: string, amount: number, note?: string) {
 }
 
 /** Debit credits. Throws InsufficientCreditsError if balance < amount. Returns false-safe via exception. */
-export async function debit(userId: string, amount: number, refType?: string, refId?: string, note?: string) {
+export async function debit(
+  userId: string,
+  amount: number,
+  refType?: string,
+  refId?: string,
+  note?: string,
+  idempotencyKey?: string
+) {
   const sql = db();
   await sql.begin(async (tx) => {
+    const [entry] = await tx`
+      insert into credit_ledger (user_id, delta, reason, ref_type, ref_id, note, idempotency_key)
+      values (${userId}, ${-amount}, 'usage', ${refType ?? null}, ${refId ?? null}, ${note ?? null}, ${idempotencyKey ?? null})
+      on conflict (user_id, idempotency_key) where idempotency_key is not null do nothing
+      returning id`;
+    if (!entry) return;
     const [acc] = await tx`
       update credit_accounts set balance = balance - ${amount}, updated_at = now()
       where user_id = ${userId} and balance >= ${amount}
@@ -55,9 +68,6 @@ export async function debit(userId: string, amount: number, refType?: string, re
       const [cur] = await tx`select balance from credit_accounts where user_id = ${userId}`;
       throw new InsufficientCreditsError(Number(cur?.balance ?? 0), amount);
     }
-    await tx`
-      insert into credit_ledger (user_id, delta, reason, ref_type, ref_id, note)
-      values (${userId}, ${-amount}, 'usage', ${refType ?? null}, ${refId ?? null}, ${note ?? null})`;
   });
 }
 

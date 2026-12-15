@@ -1,7 +1,7 @@
+import { db } from '../db/client';
+
 export const deleteAnimal = async (id: string) => {
-  const result = await db.query(
-    'DELETE FROM animals WHERE id = \ RETURNING *',
-    [id]
-  );
-  return result.rows[0];
+  const sql = db();
+  const [row] = await sql`DELETE FROM animals WHERE id = ${id} RETURNING *`;
+  return row;
 };

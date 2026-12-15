@@ -1,6 +1,14 @@
 import { createHash, randomBytes } from "node:crypto";
 import { db } from "../db/client.ts";
 
+const PLACEHOLDER_ADMIN_KEYS = new Set(["change-me"]);
+
+export function usableAdminKey(value: string | undefined): string | null {
+  const key = value?.trim();
+  if (!key || PLACEHOLDER_ADMIN_KEYS.has(key)) return null;
+  return key;
+}
+
 export function hashApiKey(key: string): string {
   return createHash("sha256").update(key).digest("hex");
 }
