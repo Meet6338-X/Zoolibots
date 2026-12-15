@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, test } from "bun:test";
 import { closeDb, db } from "../src/db/client.ts";
-import { balance, debit, grant } from "../src/credits/ledger.ts";
+import { balance, debit, grant, refund } from "../src/credits/ledger.ts";
 
 const createdUserIds: string[] = [];
 
@@ -62,5 +62,27 @@ describe("debit idempotency key", () => {
     await debit(userId, 3, "skill", "marketing/seo-content");
 
     expect(await balance(userId)).toBe(4);
+  });
+
+  test("a refunded key is charged again on retry", async () => {
+    const userId = await newUser(10);
+
+    await debit(userId, 3, "skill", "marketing/seo-content", undefined, "req-refund-1");
+    await refund(userId, 3, "skill", "marketing/seo-content", "execution failed", "req-refund-1");
+    expect(await balance(userId)).toBe(10);
+
+    await debit(userId, 3, "skill", "marketing/seo-content", undefined, "req-refund-1");
+    expect(await balance(userId)).toBe(7);
+  });
+
+  test("a key whose retry charge stands is not charged again", async () => {
+    const userId = await newUser(10);
+
+    await debit(userId, 3, "skill", "marketing/seo-content", undefined, "req-refund-2");
+    await refund(userId, 3, "skill", "marketing/seo-content", "execution failed", "req-refund-2");
+    await debit(userId, 3, "skill", "marketing/seo-content", undefined, "req-refund-2");
+    await debit(userId, 3, "skill", "marketing/seo-content", undefined, "req-refund-2");
+
+    expect(await balance(userId)).toBe(7);
   });
 });

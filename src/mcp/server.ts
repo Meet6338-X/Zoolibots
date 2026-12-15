@@ -74,7 +74,7 @@ export function createMcpServer(ctx: McpContext): McpServer {
         await logUsage({ userId: ctx.userId, kind: "skill", refId, creditsCharged: cost, inputSummary: prompt, outputText: output });
         return textResult(`[${refId} · -${cost}cr · balance ${await balance(ctx.userId)}]\n\n${output}`);
       } catch (e) {
-        await refund(ctx.userId, cost, "skill", refId, "execution failed").catch(() => {});
+        await refund(ctx.userId, cost, "skill", refId, "execution failed", idempotencyKey).catch(() => {});
         await logUsage({ userId: ctx.userId, kind: "skill", refId, creditsCharged: 0, inputSummary: prompt, status: "error" });
         return errorResult(e);
       }
@@ -124,7 +124,7 @@ export function createMcpServer(ctx: McpContext): McpServer {
         await logUsage({ userId: ctx.userId, kind: "action", refId, creditsCharged: cost, inputSummary: input, outputText: output });
         return textResult(`[${refId} · -${cost}cr · balance ${await balance(ctx.userId)}]\n\n${output}`);
       } catch (e) {
-        if (!specOnly) await refund(ctx.userId, cost, "action", refId, "execution failed").catch(() => {});
+        if (!specOnly) await refund(ctx.userId, cost, "action", refId, "execution failed", idempotencyKey).catch(() => {});
         await logUsage({ userId: ctx.userId, kind: "action", refId, creditsCharged: 0, inputSummary: input, status: "error" });
         return errorResult(e);
       }

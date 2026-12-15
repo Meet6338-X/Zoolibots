@@ -1,7 +1,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import { db } from "../db/client.ts";
 
-const PLACEHOLDER_ADMIN_KEYS = new Set(["change-me"]);
+const PLACEHOLDER_ADMIN_KEYS = new Set(["change-me", "dev-admin"]);
 
 export function usableAdminKey(value: string | undefined): string | null {
   const key = value?.trim();

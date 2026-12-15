@@ -54,12 +54,18 @@ export async function debit(
 ) {
   const sql = db();
   await sql.begin(async (tx) => {
-    const [entry] = await tx`
+    if (idempotencyKey) {
+      const [locked] = await tx`select 1 as ok from credit_accounts where user_id = ${userId} for update`;
+      if (!locked) throw new Error("credit account missing for user");
+      const [standing] = await tx`
+        select count(*) filter (where reason = 'usage') > count(*) filter (where reason = 'refund') as held
+        from credit_ledger
+        where user_id = ${userId} and idempotency_key = ${idempotencyKey}`;
+      if (standing?.held) return;
+    }
+    await tx`
       insert into credit_ledger (user_id, delta, reason, ref_type, ref_id, note, idempotency_key)
-      values (${userId}, ${-amount}, 'usage', ${refType ?? null}, ${refId ?? null}, ${note ?? null}, ${idempotencyKey ?? null})
-      on conflict (user_id, idempotency_key) where idempotency_key is not null do nothing
-      returning id`;
-    if (!entry) return;
+      values (${userId}, ${-amount}, 'usage', ${refType ?? null}, ${refId ?? null}, ${note ?? null}, ${idempotencyKey ?? null})`;
     const [acc] = await tx`
       update credit_accounts set balance = balance - ${amount}, updated_at = now()
       where user_id = ${userId} and balance >= ${amount}
@@ -71,8 +77,24 @@ export async function debit(
   });
 }
 
-export async function refund(userId: string, amount: number, refType?: string, refId?: string, note?: string) {
-  await post(userId, amount, "refund", refType, refId, note);
+export async function refund(
+  userId: string,
+  amount: number,
+  refType?: string,
+  refId?: string,
+  note?: string,
+  idempotencyKey?: string
+) {
+  const sql = db();
+  await sql.begin(async (tx) => {
+    await tx`
+      insert into credit_ledger (user_id, delta, reason, ref_type, ref_id, note, idempotency_key)
+      values (${userId}, ${amount}, 'refund', ${refType ?? null}, ${refId ?? null}, ${note ?? null}, ${idempotencyKey ?? null})`;
+    const [acc] = await tx`
+      update credit_accounts set balance = balance + ${amount}, updated_at = now()
+      where user_id = ${userId} returning balance`;
+    if (!acc) throw new Error("credit account missing for user");
+  });
 }
 
 export async function logUsage(event: {
