@@ -215,10 +215,22 @@ flowchart LR
 
 | Requirement | Version | Why |
 |---|---|---|
-| **Bun** | 1.4+ | Package manager, test runner, bundler. |
-| **Node.js** | 24+ | Native TypeScript type stripping for `node src/index.ts`. |
+| **Node.js** | 24+ | Production. The published `zoolibots` bin (`dist/cli/index.js`) and `node dist/index.js` run on Node. |
+| **Bun** | 1.4+ | Development and tests: install, watch mode, test runner, bundler. |
 | **PostgreSQL** | 16+ | Users, API keys, credits, usage, pricing. |
 | **AI provider key** | — | OpenAI, Anthropic, or Google Gemini. |
+
+Which script uses which runtime:
+
+| Script | Runtime | Command |
+|---|---|---|
+| `start` | Node 24 | `node src/index.ts` |
+| `cli` | Node 24 | `node src/cli/index.ts` |
+| `dev` | Bun | `bun --watch src/index.ts` |
+| `build` | Bun | `bun build ...` writes `dist/` |
+| `test` | Bun | `bun test` |
+| `typecheck` | TypeScript (`tsc`) | `tsc --noEmit` |
+| `db:setup` | Bun | `bun src/db/setup.ts` |
 
 ### 1. Clone and install
 
@@ -250,8 +262,8 @@ AI_MODEL=gpt-4o-mini
 # ANTHROPIC_API_KEY=sk-ant-...
 # GOOGLE_GENERATIVE_AI_API_KEY=...
 
-# Postgres
-DATABASE_URL=postgres://zoolibots:zoolibots@localhost:5433/zoolibots
+# Postgres. Replace <user> and <password> with your own values, and change the password before use.
+DATABASE_URL=postgres://<user>:<password>@localhost:5433/zoolibots
 
 # Admin routes
 ADMIN_KEY=change-me
@@ -745,7 +757,10 @@ DB pricing override
 | `swot-analysis`, `google-business-posts` | 3 |
 | `draft-proposal`, `social-publishing` | 5 |
 | `business-plan-draft`, `lead-scraping`, `cash-flow-forecast` | 8 |
-| `whatsapp-broadcast`, `churn-radar`, `content-calendar` | 10–12 |
+| `competitor-brief`, `sms-alerts`, `rank-tracking` | 4 |
+| `review-monitoring`, `tender-alerts` | 6 |
+| `whatsapp-broadcast`, `churn-radar` | 10 |
+| `content-calendar` | 12 |
 | `cold-email-campaign` | 15 |
 | `growth-audit` | 25 |
 
