@@ -71,12 +71,17 @@ function startScene() {
   const label = createLabel();
   let shownFront = -1;
 
+  const animated = !reduceMotion.matches;
   let narrow = false;
   let progress = 0;
   let frameId = 0;
   let visible = true;
 
   function readProgress() {
+    if (!animated) {
+      placeLabel();
+      return;
+    }
     const rect = hero.getBoundingClientRect();
     progress = Math.min(1, Math.max(0, -rect.top / rect.height));
   }
@@ -106,7 +111,7 @@ function startScene() {
     label.el.style.position = inView ? "fixed" : "absolute";
   }
 
-  function frame(time) {
+  function draw(time) {
     placeLabel();
     const front = zoo.update(progress, time);
     if (front !== shownFront) {
@@ -116,6 +121,10 @@ function startScene() {
     core.camera.position.x = Math.sin(progress * Math.PI) * 0.6;
     core.camera.lookAt(0, 0, 0);
     core.render();
+  }
+
+  function frame(time) {
+    draw(time);
     frameId = requestAnimationFrame(frame);
   }
 
@@ -154,7 +163,7 @@ function startScene() {
     if (window.getSelection().toString() !== "") return;
     const index = animalAt(event);
     if (index === -1) return;
-    document.getElementById(`dept-${DEPARTMENTS[index].name.toLowerCase()}`)?.scrollIntoView({ behavior: "smooth" });
+    document.getElementById(`dept-${DEPARTMENTS[index].name.toLowerCase()}`)?.scrollIntoView({ behavior: animated ? "smooth" : "auto" });
   }
 
   const observer = new IntersectionObserver((entries) => {
@@ -166,12 +175,18 @@ function startScene() {
   readProgress();
   layout();
   window.addEventListener("scroll", readProgress, { passive: true });
-  window.addEventListener("resize", layout);
+  window.addEventListener("resize", () => {
+    layout();
+    if (!animated) draw(0);
+  });
   window.addEventListener("pointermove", onPointerMove, { passive: true });
   window.addEventListener("click", onClick);
-  observer.observe(hero);
-  start();
+  if (animated) {
+    observer.observe(hero);
+    start();
+  } else {
+    draw(0);
+  }
 }
 
-if (reduceMotion.matches) mountFallback();
-else startScene();
+startScene();
