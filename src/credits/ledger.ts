@@ -11,6 +11,13 @@ export class InsufficientCreditsError extends Error {
   }
 }
 
+export class IdempotencyKeyReuseError extends Error {
+  constructor(key: string) {
+    super(`Idempotency key "${key}" is already used by a different request`);
+    this.name = "IdempotencyKeyReuseError";
+  }
+}
+
 /** Current balance = SUM(ledger). Falls back to account row for speed. */
 export async function balance(userId: string): Promise<number> {
   const sql = db();
@@ -43,10 +50,43 @@ export async function purchase(userId: string, amount: number, note?: string) {
   await post(userId, amount, "purchase", undefined, undefined, note);
 }
 
-/** Debit credits. Throws InsufficientCreditsError if balance < amount. Returns false-safe via exception. */
-export async function debit(userId: string, amount: number, refType?: string, refId?: string, note?: string) {
+/** Debit credits. Throws InsufficientCreditsError if balance < amount. Returns true if this call charged, false if a held idempotency key made it a no-op. */
+export async function debit(
+  userId: string,
+  amount: number,
+  refType?: string,
+  refId?: string,
+  note?: string,
+  idempotencyKey?: string
+): Promise<boolean> {
   const sql = db();
-  await sql.begin(async (tx) => {
+  return sql.begin(async (tx) => {
+    if (idempotencyKey) {
+      const [locked] = await tx`select 1 as ok from credit_accounts where user_id = ${userId} for update`;
+      if (!locked) throw new Error("credit account missing for user");
+      const [standing] = await tx`
+        select count(*) filter (where reason = 'usage') > count(*) filter (where reason = 'refund') as held
+        from credit_ledger
+        where user_id = ${userId} and idempotency_key = ${idempotencyKey}`;
+      if (standing?.held) {
+        const [held] = await tx`
+          select delta, ref_type, ref_id from credit_ledger
+          where user_id = ${userId} and idempotency_key = ${idempotencyKey} and reason = 'usage'
+          order by created_at desc, id desc limit 1`;
+        if (
+          !held ||
+          Number(held.delta) !== -amount ||
+          (held.ref_type ?? null) !== (refType ?? null) ||
+          (held.ref_id ?? null) !== (refId ?? null)
+        ) {
+          throw new IdempotencyKeyReuseError(idempotencyKey);
+        }
+        return false;
+      }
+    }
+    await tx`
+      insert into credit_ledger (user_id, delta, reason, ref_type, ref_id, note, idempotency_key)
+      values (${userId}, ${-amount}, 'usage', ${refType ?? null}, ${refId ?? null}, ${note ?? null}, ${idempotencyKey ?? null})`;
     const [acc] = await tx`
       update credit_accounts set balance = balance - ${amount}, updated_at = now()
       where user_id = ${userId} and balance >= ${amount}
@@ -55,14 +95,28 @@ export async function debit(userId: string, amount: number, refType?: string, re
       const [cur] = await tx`select balance from credit_accounts where user_id = ${userId}`;
       throw new InsufficientCreditsError(Number(cur?.balance ?? 0), amount);
     }
-    await tx`
-      insert into credit_ledger (user_id, delta, reason, ref_type, ref_id, note)
-      values (${userId}, ${-amount}, 'usage', ${refType ?? null}, ${refId ?? null}, ${note ?? null})`;
+    return true;
   });
 }
 
-export async function refund(userId: string, amount: number, refType?: string, refId?: string, note?: string) {
-  await post(userId, amount, "refund", refType, refId, note);
+export async function refund(
+  userId: string,
+  amount: number,
+  refType?: string,
+  refId?: string,
+  note?: string,
+  idempotencyKey?: string
+) {
+  const sql = db();
+  await sql.begin(async (tx) => {
+    await tx`
+      insert into credit_ledger (user_id, delta, reason, ref_type, ref_id, note, idempotency_key)
+      values (${userId}, ${amount}, 'refund', ${refType ?? null}, ${refId ?? null}, ${note ?? null}, ${idempotencyKey ?? null})`;
+    const [acc] = await tx`
+      update credit_accounts set balance = balance + ${amount}, updated_at = now()
+      where user_id = ${userId} returning balance`;
+    if (!acc) throw new Error("credit account missing for user");
+  });
 }
 
 export async function logUsage(event: {
