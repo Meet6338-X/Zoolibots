@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zoolibots — Your business operations team in one command</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%232f5d46'/%3E%3C/svg%3E">
+<meta name="description" content="Zoolibots turns a business into a programmable organization: 66 expert skills, 22 executable actions, a CLI, an MCP server and a metered credit ledger.">
+<link rel="stylesheet" href="./main.css">
+<style>
+  :root {
+    --paper: #f4efe6;
+    --ink: #17211b;
+    --moss: #2f5d46;
+    --clay: #d9643a;
+    --sun: #f2b84b;
+    --mist: #dfd6c6;
+    --muted: #5b6259;
+    --display: "Fraunces", Georgia, serif;
+    --body: "IBM Plex Sans", system-ui, sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--body); line-height: 1.55; }
+  body { overflow-x: hidden; }
+  #stage { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+  main { position: relative; z-index: 1; }
+  section { position: relative; min-height: 100vh; padding: 12vh 7vw; display: flex; flex-direction: column; justify-content: center; }
+  .eyebrow { font-family: var(--mono); font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--moss); margin: 0 0 18px; }
+  h1, h2, h3 { font-family: var(--display); font-weight: 800; line-height: 1.02; margin: 0; letter-spacing: -0.02em; }
+  h1 { font-size: clamp(56px, 8vw, 124px); max-width: 10ch; }
+  h2 { font-size: clamp(40px, 6vw, 88px); max-width: 16ch; }
+  h3 { font-size: 28px; font-weight: 600; letter-spacing: 0; }
+  p { margin: 0; max-width: 60ch; font-size: 18px; color: var(--ink); }
+  .lede { font-size: clamp(20px, 2.2vw, 28px); line-height: 1.35; max-width: 34ch; margin-top: 28px; }
+  #hero { padding-top: 8vh; padding-bottom: 4vh; }
+  .hero-foot { position: absolute; left: 7vw; bottom: 3vh; font-family: var(--mono); font-size: 13px; color: var(--muted); }
+  .cue { font-family: var(--mono); font-size: 13px; color: var(--muted); margin-top: 40px; }
+  .stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0; margin-top: 56px; border-top: 2px solid var(--ink); }
+  .stat { padding: 22px 22px 0 0; }
+  .stat b { display: block; font-family: var(--display); font-size: clamp(44px, 6vw, 80px); font-weight: 800; line-height: 1; }
+  .stat span { font-family: var(--mono); font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 6vw; align-items: start; margin-top: 56px; }
+  .flow { list-style: none; margin: 0; padding: 0; counter-reset: step; }
+  .flow li { padding: 26px 0; border-top: 1px solid var(--mist); display: grid; grid-template-columns: 64px 1fr; gap: 12px; }
+  .flow li::before { counter-increment: step; content: counter(step, decimal-leading-zero); font-family: var(--mono); color: #b04a22; font-size: 15px; padding-top: 6px; }
+  .flow h3 { margin-bottom: 8px; }
+  .flow p { font-size: 16px; color: var(--muted); }
+  .dept-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 0; margin-top: 56px; border-left: 1px solid var(--mist); }
+  .dept { padding: 22px 22px 26px; border-right: 1px solid var(--mist); border-bottom: 1px solid var(--mist); background: rgba(244, 239, 230, 0.6); }
+  .dept h3 { font-size: 22px; margin-bottom: 8px; }
+  .dept p { font-size: 15px; color: var(--muted); }
+  .dept em { font-style: normal; font-family: var(--mono); font-size: 13px; color: var(--moss); display: block; margin-top: 14px; }
+  pre.cmd { font-family: var(--mono); font-size: 15px; background: var(--ink); color: var(--paper); padding: 22px 24px; margin: 40px 0 0; overflow-x: auto; max-width: 760px; }
+  pre.cmd .k { color: var(--sun); }
+  .credit-table { width: 100%; max-width: 760px; border-collapse: collapse; margin-top: 44px; font-size: 17px; }
+  .credit-table td { padding: 16px 0; border-bottom: 1px solid var(--mist); vertical-align: top; }
+  .credit-table td:first-child { font-family: var(--mono); font-size: 14px; color: var(--moss); width: 40%; padding-right: 20px; }
+  .credit-table td:last-child { color: var(--muted); }
+  .rating { background: var(--ink); color: var(--paper); }
+  .rating p, .rating .eyebrow { color: var(--paper); }
+  .rating .eyebrow { color: var(--sun); }
+  .rating-grid { display: grid; grid-template-columns: 0.8fr 1.2fr; gap: 6vw; margin-top: 56px; align-items: start; }
+  .score { font-family: var(--display); font-weight: 800; font-size: clamp(140px, 22vw, 320px); line-height: 0.85; color: var(--sun); }
+  .score-row { display: flex; align-items: baseline; gap: 14px; white-space: nowrap; }
+  .out { font-family: var(--display); font-size: 40px; font-weight: 600; color: var(--paper); }
+  .rating dl { margin: 0; display: grid; gap: 0; }
+  .rating dt { font-family: var(--mono); font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--sun); margin-top: 28px; }
+  .rating dd { margin: 8px 0 0; font-size: 19px; line-height: 1.45; }
+  .verdict { font-family: var(--display); font-size: clamp(28px, 3.4vw, 44px); line-height: 1.3; margin-top: 40px; max-width: 24ch; color: var(--paper); }
+  .rating .note { font-family: var(--mono); font-size: 13px; color: #b9c2b4; margin-top: 40px; max-width: 70ch; }
+  .cta { min-height: 0; justify-content: center; }
+  .cta .actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 40px; }
+  .btn { font-family: var(--mono); font-size: 15px; padding: 16px 22px; border: 2px solid var(--ink); color: var(--ink); text-decoration: none; background: transparent; }
+  .btn.solid { background: #bf4f25; border-color: #bf4f25; color: #fff; }
+  .btn.solid:hover { background: #a8431b; border-color: #a8431b; }
+  .btn:focus-visible { outline: 3px solid var(--sun); outline-offset: 3px; }
+  footer { position: relative; z-index: 1; padding: 40px 7vw 60px; font-family: var(--mono); font-size: 13px; color: var(--muted); border-top: 1px solid var(--mist); }
+  @media (max-width: 860px) {
+    .split, .rating-grid { grid-template-columns: 1fr; }
+    .hero-foot, .cue { display: none; }
+    section { padding: 10vh 6vw; }
+    #hero { padding-top: 10vh; padding-bottom: 4vh; }
+    #stage { position: relative; inset: auto; order: 2; width: 100%; height: 300px; z-index: 0; margin-top: 32px; }
+  }
+  @media (max-width: 1100px) and (min-width: 861px) {
+    section { padding: 10vh 6vw; }
+    .rating-grid { grid-template-columns: 1fr 1.2fr; gap: 4vw; }
+  }
+  @media (max-width: 560px) {
+    p { font-size: 17px; }
+    .stat-row { grid-template-columns: 1fr 1fr; }
+    .stat { padding-right: 14px; }
+    .flow li { grid-template-columns: 44px 1fr; }
+    .credit-table td { display: block; width: auto; padding: 0; }
+    .credit-table td:first-child { width: auto; padding: 16px 0 4px; border-bottom: 0; }
+    .credit-table td:last-child { padding-bottom: 16px; }
+    .cta .actions .btn { flex: 1 1 100%; text-align: center; }
+    .rating dd { font-size: 17px; }
+  }
+  .btn { transition: background-color .18s ease-out, border-color .18s ease-out, color .18s ease-out; }
+  .btn:not(.solid):hover { background: var(--ink); color: var(--paper); }
+  .dept { transition: background-color .2s ease-out; }
+  .dept:hover { background: rgba(244, 239, 230, 0.95); }
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      @keyframes rise { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
+      section:not(#hero) > *, .dept, .flow li {
+        animation: rise linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 30%;
+      }
+      .dept, .flow li { animation-range: entry 0% entry 35%; }
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  }
+</style>
+</head>
+<body>
+
+<main>
+  <section id="hero">
+    <div id="stage" data-scene aria-hidden="true"></div>
+    <p class="eyebrow">Zoolibots · v4.1</p>
+    <h1>Your business operations team in one command.</h1>
+    <p class="lede">Zoolibots is a company in a box: 66 expert skills, 22 executable actions, a CLI, an MCP server, and a credit ledger that meters every remote run.</p>
+    <p class="cue">scroll ↓</p>
+    <div class="hero-foot">Market → Sell → Money → Run</div>
+  </section>
+
+  <section id="problem">
+    <p class="eyebrow">The problem</p>
+    <h2>Small teams run a company with one founder and a laptop.</h2>
+    <p class="lede">Every job lands on one person. No marketing department. No sales ops. No finance function. No strategy group. Just a growing list of work that should have been automated yesterday.</p>
+    <div class="stat-row">
+      <div class="stat"><b>13</b><span>departments in the Zoolibots catalog</span></div>
+      <div class="stat"><b>22</b><span>executable actions</span></div>
+    </div>
+  </section>
+
+  <section id="org">
+    <p class="eyebrow">The org chart</p>
+    <h2>A zoo where every animal is an expert.</h2>
+    <p class="lede">Ten animal personas, from the Zoolibots README, stand in the 3D zoo. Each leads the department it belongs to; the Cash Cow covers product management and finance, and Customer Success and E-commerce have no persona yet. Every skill is an opinionated playbook with a trigger that says when to use it. Every action turns a brief into something you can send, publish, file, or run.</p>
+    <div class="dept-grid">
+      <div class="dept"><h3>Marketing</h3><p>Get found, get attention, get chosen.</p><em>Fox · 17 skills</em></div>
+      <div class="dept"><h3>Sales</h3><p>Turn attention into pipeline, proposals, and revenue.</p><em>Shark · 8 skills</em></div>
+      <div class="dept"><h3>Finance</h3><p>Keep the money honest: invoices, costs, cash, tax, fundraising.</p><em>Cash Cow · 7 skills</em></div>
+      <div class="dept"><h3>Operations</h3><p>Make the machine run: people, supply, legal, security, SOPs.</p><em>Bee · 8 skills</em></div>
+      <div class="dept"><h3>Product</h3><p>Decide what to build, learn why, ship it, measure it.</p><em>4 skills</em></div>
+      <div class="dept"><h3>Customer Success</h3><p>Onboard, support, retain, and build community.</p><em>4 skills</em></div>
+      <div class="dept"><h3>E-commerce</h3><p>Win local and marketplace demand, then fulfill it.</p><em>7 skills</em></div>
+      <div class="dept"><h3>Strategy</h3><p>Choose the battlefield: plans, positioning, OKRs, tenders, schemes.</p><em>Owl · 6 skills</em></div>
+      <div class="dept"><h3>Startups</h3><p>Think at venture scale.</p><em>Unicorn · 1 skill</em></div>
+      <div class="dept"><h3>Leadership</h3><p>Communicate with clarity and build culture.</p><em>Elephant · 1 skill</em></div>
+      <div class="dept"><h3>Consulting</h3><p>Adapt to the client in front of you.</p><em>Chameleon · 1 skill</em></div>
+      <div class="dept"><h3>Risk</h3><p>See the black swan before it lands.</p><em>Black Swan · 1 skill</em></div>
+      <div class="dept"><h3>Engineering</h3><p>Run projects and technical work without chaos.</p><em>Beaver · 1 skill</em></div>
+    </div>
+  </section>
+
+  <section id="how">
+    <p class="eyebrow">How it runs</p>
+    <h2>Ask in plain words. Get a finished deliverable.</h2>
+    <pre class="cmd"><span class="k">$</span> zoolibots action ad-copy "Launch copy for our new tea blend"
+<span class="k">$</span> zoolibots action draft-invoice "40 cases to a retail client, GST 18%"</pre>
+    <div class="split">
+      <ol class="flow">
+        <li><div><h3>Pick a skill or action</h3><p>Skills are expert playbooks. Actions are specs that produce a sequence, proposal, invoice, listing, audit, or plan.</p></div></li>
+        <li><div><h3>Bring your own AI key</h3><p>The CLI runs locally with your own AI provider key.</p></div></li>
+        <li><div><h3>Use it anywhere</h3><p>Six MCP tools plug into Claude, Cursor, or any MCP client. A REST API covers the rest.</p></div></li>
+      </ol>
+      <ol class="flow">
+        <li><div><h3>Every remote run is metered</h3><p>Each remote run debits credits in an append-only Postgres ledger, so you pay for output instead of seats.</p></div></li>
+        <li><div><h3>Failures refund</h3><p>A failed run writes a refund and an error usage event. Nothing is billed for a broken output.</p></div></li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="credits">
+    <p class="eyebrow">Pricing logic</p>
+    <h2>Pay for output, not seats.</h2>
+    <table class="credit-table" aria-label="Credit cost by run type">
+      <tr><td>Skill run</td><td>1 credit by default.</td></tr>
+      <tr><td>Action run</td><td>Each action sets its own cost, from 1 to 25 credits. 5 is the fallback when an action sets none. Tier 2 and tier 3 actions are not billed yet, because their live provider clients are not built.</td></tr>
+      <tr><td>Admin override</td><td>POST /v1/admin/pricing writes a database override, so prices change without a release.</td></tr>
+      <tr><td>Resolution order</td><td>Database override, then action frontmatter, then the default. Skills skip the frontmatter step.</td></tr>
+    </table>
+  </section>
+
+  <section id="rating" class="rating">
+    <p class="eyebrow">First-principles rating</p>
+    <h2>Does the idea hold up?</h2>
+    <div class="rating-grid">
+      <div>
+        <div class="score-row"><span class="score">6.5</span><span class="out">/ 10</span></div>
+        <p class="verdict">Promising as a metered toolkit for founders, unproven as a replacement for a team.</p>
+      </div>
+      <dl>
+        <dt>Strongest assumption</dt>
+        <dd>Small-business owners will trust an AI deliverable enough to send it, file it, or publish it without rewriting it.</dd>
+        <dt>Biggest risk</dt>
+        <dd>One wrong GST invoice or tax answer can cost a customer far more than the credits they spent, so trust breaks fast unless accuracy is proven per output.</dd>
+        <dt>Next step</dt>
+        <dd>Build the wedge first on listings and proposals for one vertical, where a wrong output costs little. Add invoices only after accuracy is proven per output, and widen the catalog only after the share of deliverables sent unedited holds up.</dd>
+      </dl>
+    </div>
+    <p class="note">Our assessment from the Zoolibots README and code. It is not sourced market data. The score and verdict are judgment calls, stated so they can be challenged. The 6.5 holds only while owners send AI output unedited; it rises if invoice accuracy is proven per output and falls if a wrong tax answer reaches a customer.</p>
+  </section>
+
+  <section id="cta" class="cta">
+    <p class="eyebrow">Get started</p>
+    <h2>Market, sell, money, run. From one laptop.</h2>
+    <div class="actions">
+      <a class="btn solid" href="#how">See how it runs</a>
+      <a class="btn" href="#rating">Read the rating</a>
+    </div>
+  </section>
+</main>
+
+<footer>Zoolibots · Apache 2.0 · Built India-first, usable anywhere.</footer>
+
+<script src="./main.js"></script>
+</body>
+</html>

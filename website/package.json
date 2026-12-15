@@ -1,0 +1,19 @@
+{
+  "name": "zoolibots-website",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "build": "bun scripts/build.ts",
+    "dev": "bun run build && bun scripts/serve.ts",
+    "test": "bun run build && bun test"
+  },
+  "devDependencies": {
+    "@types/bun": "latest"
+  },
+  "dependencies": {
+    "@fontsource/fraunces": "^5.3.2",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "@fontsource/ibm-plex-sans": "^5.3.1",
+    "three": "^0.187.0"
+  }
+}
