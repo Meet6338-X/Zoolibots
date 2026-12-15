@@ -12,6 +12,13 @@ export interface McpContext {
   userId: string;
 }
 
+const SPEC_ONLY_TIERS = new Set(["tier-2-integrations", "tier-3-platform"]);
+
+/** Tier 2 and 3 actions return the spec deliverable only until their live provider clients exist, so they are not debited. */
+export function isSpecOnlyTier(tier: string): boolean {
+  return SPEC_ONLY_TIERS.has(tier);
+}
+
 function textResult(text: string) {
   return { content: [{ type: "text" as const, text }] };
 }
@@ -47,16 +54,18 @@ export function createMcpServer(ctx: McpContext): McpServer {
       inputSchema: {
         skill: z.string().describe("Skill id (e.g. marketing/seo-content) or name"),
         prompt: z.string().describe("Your task/question for the skill"),
+        idempotencyKey: z.string().min(1).max(128).optional().describe("Repeat-safe key: a repeated key is charged once"),
       },
     },
-    async ({ skill: skillRef, prompt }) => {
+    async ({ skill: skillRef, prompt, idempotencyKey }) => {
       const skill = resolveSkill(skillRef);
       if (!skill) return errorResult(new Error(`Unknown skill: ${skillRef}`));
       const refId = skill.id;
       const cost = await costOf("skill", refId);
 
+      let charged: boolean;
       try {
-        await debit(ctx.userId, cost, "skill", refId);
+        charged = await debit(ctx.userId, cost, "skill", refId, undefined, idempotencyKey);
       } catch (e) {
         return errorResult(e);
       }
@@ -66,7 +75,7 @@ export function createMcpServer(ctx: McpContext): McpServer {
         await logUsage({ userId: ctx.userId, kind: "skill", refId, creditsCharged: cost, inputSummary: prompt, outputText: output });
         return textResult(`[${refId} · -${cost}cr · balance ${await balance(ctx.userId)}]\n\n${output}`);
       } catch (e) {
-        await refund(ctx.userId, cost, "skill", refId, "execution failed").catch(() => {});
+        if (charged) await refund(ctx.userId, cost, "skill", refId, "execution failed", idempotencyKey).catch(() => {});
         await logUsage({ userId: ctx.userId, kind: "skill", refId, creditsCharged: 0, inputSummary: prompt, status: "error" });
         return errorResult(e);
       }
@@ -93,18 +102,23 @@ export function createMcpServer(ctx: McpContext): McpServer {
       inputSchema: {
         action: z.string().describe("Action id (e.g. tier-1-llm/outreach-sequence) or name"),
         input: z.string().describe("The brief/input data for the action"),
+        idempotencyKey: z.string().min(1).max(128).optional().describe("Repeat-safe key: a repeated key is charged once"),
       },
     },
-    async ({ action: actionRef, input }) => {
+    async ({ action: actionRef, input, idempotencyKey }) => {
       const action = resolveAction(actionRef);
       if (!action) return errorResult(new Error(`Unknown action: ${actionRef}`));
       const refId = action.id;
-      const cost = await costOf("action", refId);
+      const specOnly = isSpecOnlyTier(action.tier);
+      const cost = specOnly ? 0 : await costOf("action", refId);
 
-      try {
-        await debit(ctx.userId, cost, "action", refId);
-      } catch (e) {
-        return errorResult(e);
+      let charged = false;
+      if (!specOnly) {
+        try {
+          charged = await debit(ctx.userId, cost, "action", refId, undefined, idempotencyKey);
+        } catch (e) {
+          return errorResult(e);
+        }
       }
 
       try {
@@ -112,7 +126,7 @@ export function createMcpServer(ctx: McpContext): McpServer {
         await logUsage({ userId: ctx.userId, kind: "action", refId, creditsCharged: cost, inputSummary: input, outputText: output });
         return textResult(`[${refId} · -${cost}cr · balance ${await balance(ctx.userId)}]\n\n${output}`);
       } catch (e) {
-        await refund(ctx.userId, cost, "action", refId, "execution failed").catch(() => {});
+        if (charged) await refund(ctx.userId, cost, "action", refId, "execution failed", idempotencyKey).catch(() => {});
         await logUsage({ userId: ctx.userId, kind: "action", refId, creditsCharged: 0, inputSummary: input, status: "error" });
         return errorResult(e);
       }

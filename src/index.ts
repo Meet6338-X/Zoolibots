@@ -1,9 +1,14 @@
 import { serve } from "@hono/node-server";
 import { app } from "./app.ts";
+import { usableAdminKey } from "./credits/auth.ts";
 import { loadEnv } from "./env.ts";
 import { ZOOLIBOTS_VERSION } from "./version.ts";
 
 loadEnv();
+
+if (!usableAdminKey(process.env.ADMIN_KEY)) {
+  console.warn("ADMIN_KEY is empty or a placeholder: admin routes are refused until a real key is set.");
+}
 
 const port = Number(process.env.PORT ?? 3000);
 const hostname = process.env.HOST ?? "0.0.0.0";

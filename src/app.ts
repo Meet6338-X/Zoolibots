@@ -14,7 +14,7 @@ import {
   recentUsage,
 } from "./credits/ledger.ts";
 import { costOf, resolveRef, setPrice } from "./credits/pricing.ts";
-import { createUser, issueApiKey, resolveApiKey } from "./credits/auth.ts";
+import { createUser, issueApiKey, resolveApiKey, usableAdminKey } from "./credits/auth.ts";
 import { ZOOLIBOTS_VERSION } from "./version.ts";
 
 type Variables = { userId: string };
@@ -61,7 +61,7 @@ function safeEqual(a: string, b: string): boolean {
 }
 
 async function requireAdmin(c: AppContext, next: Next) {
-  const expected = process.env.ADMIN_KEY;
+  const expected = usableAdminKey(process.env.ADMIN_KEY);
   if (!expected) return c.json({ error: "admin_key_not_configured" }, 503);
   const provided = c.req.header("x-admin-key");
   if (!provided || !safeEqual(provided, expected)) {
