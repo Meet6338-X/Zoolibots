@@ -35,6 +35,9 @@
   .lede { font-size: clamp(20px, 2.2vw, 28px); line-height: 1.35; max-width: 34ch; margin-top: 28px; }
   #hero { padding-top: 8vh; padding-bottom: 4vh; }
   .hero-foot { position: absolute; left: 7vw; bottom: 3vh; font-family: var(--mono); font-size: 13px; color: var(--muted); }
+  .zoo-index ul { list-style: none; margin: 32px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 18px; max-width: 60ch; }
+  .zoo-index a { font-family: var(--mono); font-size: 13px; color: var(--moss); text-decoration: underline; text-underline-offset: 3px; }
+  .zoo-index a:focus-visible { outline: 3px solid var(--sun); outline-offset: 3px; }
   .cue { font-family: var(--mono); font-size: 13px; color: var(--muted); margin-top: 40px; }
   .stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0; margin-top: 56px; border-top: 2px solid var(--ink); }
   .stat { padding: 22px 22px 0 0; }
@@ -83,6 +86,12 @@
     #hero { padding-top: 10vh; padding-bottom: 4vh; }
     #stage { position: relative; inset: auto; order: 2; width: 100%; height: 300px; z-index: 0; margin-top: 32px; }
   }
+  @media (min-width: 861px) {
+    #hero { min-height: 220vh; justify-content: flex-start; }
+    #stage { position: sticky; inset: 0 auto auto 0; width: 100%; height: 100vh; margin: -8vh 0 -92vh; }
+    #hero h1 { font-size: clamp(48px, 6.2vw, 96px); }
+    #hero .lede { max-width: 26ch; }
+  }
   @media (max-width: 1100px) and (min-width: 861px) {
     section { padding: 10vh 6vw; }
     .rating-grid { grid-template-columns: 1fr 1.2fr; gap: 4vw; }
@@ -126,6 +135,7 @@
     <p class="eyebrow">Zoolibots · v4.1</p>
     <h1>Your business operations team in one command.</h1>
     <p class="lede">Zoolibots is a company in a box: 66 expert skills, 22 executable actions, a CLI, an MCP server, and a credit ledger that meters every remote run.</p>
+    <nav class="zoo-index" aria-label="Zoo animals and their departments"><ul><li><a href="#dept-marketing">Fox · Marketing</a></li><li><a href="#dept-sales">Shark · Sales</a></li><li><a href="#dept-finance">Cash Cow · Finance</a></li><li><a href="#dept-operations">Bee · Operations</a></li><li><a href="#dept-strategy">Owl · Strategy</a></li><li><a href="#dept-startups">Unicorn · Startups</a></li><li><a href="#dept-leadership">Elephant · Leadership</a></li><li><a href="#dept-consulting">Chameleon · Consulting</a></li><li><a href="#dept-risk">Black Swan · Risk</a></li><li><a href="#dept-engineering">Beaver · Engineering</a></li></ul></nav>
     <p class="cue">scroll ↓</p>
     <div class="hero-foot">Market → Sell → Money → Run</div>
   </section>
@@ -145,19 +155,19 @@
     <h2>A zoo where every animal is an expert.</h2>
     <p class="lede">Ten animal personas, from the Zoolibots README, stand in the 3D zoo. Each leads the department it belongs to; the Cash Cow covers product management and finance, and Customer Success and E-commerce have no persona yet. Every skill is an opinionated playbook with a trigger that says when to use it. Every action turns a brief into something you can send, publish, file, or run.</p>
     <div class="dept-grid">
-      <div class="dept"><h3>Marketing</h3><p>Get found, get attention, get chosen.</p><em>Fox · 17 skills</em></div>
-      <div class="dept"><h3>Sales</h3><p>Turn attention into pipeline, proposals, and revenue.</p><em>Shark · 8 skills</em></div>
-      <div class="dept"><h3>Finance</h3><p>Keep the money honest: invoices, costs, cash, tax, fundraising.</p><em>Cash Cow · 7 skills</em></div>
-      <div class="dept"><h3>Operations</h3><p>Make the machine run: people, supply, legal, security, SOPs.</p><em>Bee · 8 skills</em></div>
+      <div class="dept" id="dept-marketing"><h3>Marketing</h3><p>Get found, get attention, get chosen.</p><em>Fox · 17 skills</em></div>
+      <div class="dept" id="dept-sales"><h3>Sales</h3><p>Turn attention into pipeline, proposals, and revenue.</p><em>Shark · 8 skills</em></div>
+      <div class="dept" id="dept-finance"><h3>Finance</h3><p>Keep the money honest: invoices, costs, cash, tax, fundraising.</p><em>Cash Cow · 7 skills</em></div>
+      <div class="dept" id="dept-operations"><h3>Operations</h3><p>Make the machine run: people, supply, legal, security, SOPs.</p><em>Bee · 8 skills</em></div>
       <div class="dept"><h3>Product</h3><p>Decide what to build, learn why, ship it, measure it.</p><em>4 skills</em></div>
       <div class="dept"><h3>Customer Success</h3><p>Onboard, support, retain, and build community.</p><em>4 skills</em></div>
       <div class="dept"><h3>E-commerce</h3><p>Win local and marketplace demand, then fulfill it.</p><em>7 skills</em></div>
-      <div class="dept"><h3>Strategy</h3><p>Choose the battlefield: plans, positioning, OKRs, tenders, schemes.</p><em>Owl · 6 skills</em></div>
-      <div class="dept"><h3>Startups</h3><p>Think at venture scale.</p><em>Unicorn · 1 skill</em></div>
-      <div class="dept"><h3>Leadership</h3><p>Communicate with clarity and build culture.</p><em>Elephant · 1 skill</em></div>
-      <div class="dept"><h3>Consulting</h3><p>Adapt to the client in front of you.</p><em>Chameleon · 1 skill</em></div>
-      <div class="dept"><h3>Risk</h3><p>See the black swan before it lands.</p><em>Black Swan · 1 skill</em></div>
-      <div class="dept"><h3>Engineering</h3><p>Run projects and technical work without chaos.</p><em>Beaver · 1 skill</em></div>
+      <div class="dept" id="dept-strategy"><h3>Strategy</h3><p>Choose the battlefield: plans, positioning, OKRs, tenders, schemes.</p><em>Owl · 6 skills</em></div>
+      <div class="dept" id="dept-startups"><h3>Startups</h3><p>Think at venture scale.</p><em>Unicorn · 1 skill</em></div>
+      <div class="dept" id="dept-leadership"><h3>Leadership</h3><p>Communicate with clarity and build culture.</p><em>Elephant · 1 skill</em></div>
+      <div class="dept" id="dept-consulting"><h3>Consulting</h3><p>Adapt to the client in front of you.</p><em>Chameleon · 1 skill</em></div>
+      <div class="dept" id="dept-risk"><h3>Risk</h3><p>See the black swan before it lands.</p><em>Black Swan · 1 skill</em></div>
+      <div class="dept" id="dept-engineering"><h3>Engineering</h3><p>Run projects and technical work without chaos.</p><em>Beaver · 1 skill</em></div>
     </div>
   </section>
 
