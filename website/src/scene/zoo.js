@@ -182,7 +182,7 @@ export function createZoo(THREE) {
   const ring = new THREE.Group();
   ring.rotation.x = -0.3;
 
-  const animals = DEPARTMENTS.map((dept) => {
+  const animals = DEPARTMENTS.map((dept, index) => {
     const group = new THREE.Group();
     for (const part of dept.parts) {
       const geometry = geometryFor(part, THREE);
@@ -192,6 +192,7 @@ export function createZoo(THREE) {
       mesh.rotation.z = part.rotZ;
       group.add(mesh);
     }
+    group.userData.index = index;
     ring.add(group);
     return group;
   });
@@ -217,10 +218,18 @@ export function createZoo(THREE) {
     return front;
   }
 
+  function pick(raycaster) {
+    const hit = raycaster.intersectObjects(ring.children, true)[0];
+    if (!hit) return -1;
+    let node = hit.object;
+    while (node.parent !== ring) node = node.parent;
+    return node.userData.index;
+  }
+
   function dispose() {
     for (const geometry of geometries) geometry.dispose();
     for (const material of Object.values(materials)) material.dispose();
   }
 
-  return { group: ring, update, dispose };
+  return { group: ring, update, pick, dispose };
 }

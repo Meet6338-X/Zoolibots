@@ -130,6 +130,32 @@ function startScene() {
     }
   }
 
+  const raycaster = new THREE.Raycaster();
+  const pointer = new THREE.Vector2();
+  const canvas = core.renderer.domElement;
+  const INTERACTIVE = "a,button,input,select,textarea,summary,label";
+
+  function animalAt(event) {
+    if (event.target.closest(INTERACTIVE)) return -1;
+    const rect = canvas.getBoundingClientRect();
+    const x = event.clientX - rect.left;
+    const y = event.clientY - rect.top;
+    if (x < 0 || y < 0 || x > rect.width || y > rect.height) return -1;
+    pointer.set((x / rect.width) * 2 - 1, -(y / rect.height) * 2 + 1);
+    raycaster.setFromCamera(pointer, core.camera);
+    return zoo.pick(raycaster);
+  }
+
+  function onPointerMove(event) {
+    hero.style.cursor = animalAt(event) === -1 ? "" : "pointer";
+  }
+
+  function onClick(event) {
+    const index = animalAt(event);
+    if (index === -1) return;
+    document.getElementById(`dept-${DEPARTMENTS[index].name.toLowerCase()}`)?.scrollIntoView({ behavior: "smooth" });
+  }
+
   const observer = new IntersectionObserver((entries) => {
     visible = entries[0].isIntersecting;
     if (visible) start();
@@ -140,6 +166,8 @@ function startScene() {
   layout();
   window.addEventListener("scroll", readProgress, { passive: true });
   window.addEventListener("resize", layout);
+  window.addEventListener("pointermove", onPointerMove, { passive: true });
+  window.addEventListener("click", onClick);
   observer.observe(hero);
   start();
 }
