@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, test } from "bun:test";
 import { closeDb, db } from "../src/db/client.ts";
-import { balance, debit, grant, refund } from "../src/credits/ledger.ts";
+import { IdempotencyKeyReuseError, balance, debit, grant, refund } from "../src/credits/ledger.ts";
 
 const createdUserIds: string[] = [];
 
@@ -84,5 +84,31 @@ describe("debit idempotency key", () => {
     await debit(userId, 3, "skill", "marketing/seo-content", undefined, "req-refund-2");
 
     expect(await balance(userId)).toBe(7);
+  });
+
+  test("a same-key retry reports it did not charge, so its failure path posts no refund", async () => {
+    const userId = await newUser(10);
+
+    expect(await debit(userId, 3, "skill", "marketing/seo-content", undefined, "req-retry-fail")).toBe(true);
+    const charged = await debit(userId, 3, "skill", "marketing/seo-content", undefined, "req-retry-fail");
+    expect(charged).toBe(false);
+    if (charged) await refund(userId, 3, "skill", "marketing/seo-content", "execution failed", "req-retry-fail");
+
+    expect(await balance(userId)).toBe(7);
+    const [rows] = await db()`select count(*)::int as n from credit_ledger where user_id = ${userId} and reason = 'refund'`;
+    expect(rows?.n).toBe(0);
+  });
+
+  test("a held key reused for a different skill or amount is rejected and posts nothing", async () => {
+    const userId = await newUser(10);
+
+    await debit(userId, 3, "skill", "marketing/seo-content", undefined, "req-bound");
+    await expect(debit(userId, 3, "skill", "other/skill", undefined, "req-bound")).rejects.toBeInstanceOf(IdempotencyKeyReuseError);
+    await expect(debit(userId, 5, "skill", "marketing/seo-content", undefined, "req-bound")).rejects.toBeInstanceOf(IdempotencyKeyReuseError);
+    await expect(debit(userId, 3, "action", "marketing/seo-content", undefined, "req-bound")).rejects.toBeInstanceOf(IdempotencyKeyReuseError);
+
+    expect(await balance(userId)).toBe(7);
+    const [rows] = await db()`select count(*)::int as n from credit_ledger where user_id = ${userId} and idempotency_key = 'req-bound'`;
+    expect(rows?.n).toBe(1);
   });
 });

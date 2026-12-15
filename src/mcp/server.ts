@@ -63,8 +63,9 @@ export function createMcpServer(ctx: McpContext): McpServer {
       const refId = skill.id;
       const cost = await costOf("skill", refId);
 
+      let charged: boolean;
       try {
-        await debit(ctx.userId, cost, "skill", refId, undefined, idempotencyKey);
+        charged = await debit(ctx.userId, cost, "skill", refId, undefined, idempotencyKey);
       } catch (e) {
         return errorResult(e);
       }
@@ -74,7 +75,7 @@ export function createMcpServer(ctx: McpContext): McpServer {
         await logUsage({ userId: ctx.userId, kind: "skill", refId, creditsCharged: cost, inputSummary: prompt, outputText: output });
         return textResult(`[${refId} · -${cost}cr · balance ${await balance(ctx.userId)}]\n\n${output}`);
       } catch (e) {
-        await refund(ctx.userId, cost, "skill", refId, "execution failed", idempotencyKey).catch(() => {});
+        if (charged) await refund(ctx.userId, cost, "skill", refId, "execution failed", idempotencyKey).catch(() => {});
         await logUsage({ userId: ctx.userId, kind: "skill", refId, creditsCharged: 0, inputSummary: prompt, status: "error" });
         return errorResult(e);
       }
@@ -111,9 +112,10 @@ export function createMcpServer(ctx: McpContext): McpServer {
       const specOnly = isSpecOnlyTier(action.tier);
       const cost = specOnly ? 0 : await costOf("action", refId);
 
+      let charged = false;
       if (!specOnly) {
         try {
-          await debit(ctx.userId, cost, "action", refId, undefined, idempotencyKey);
+          charged = await debit(ctx.userId, cost, "action", refId, undefined, idempotencyKey);
         } catch (e) {
           return errorResult(e);
         }
@@ -124,7 +126,7 @@ export function createMcpServer(ctx: McpContext): McpServer {
         await logUsage({ userId: ctx.userId, kind: "action", refId, creditsCharged: cost, inputSummary: input, outputText: output });
         return textResult(`[${refId} · -${cost}cr · balance ${await balance(ctx.userId)}]\n\n${output}`);
       } catch (e) {
-        if (!specOnly) await refund(ctx.userId, cost, "action", refId, "execution failed", idempotencyKey).catch(() => {});
+        if (charged) await refund(ctx.userId, cost, "action", refId, "execution failed", idempotencyKey).catch(() => {});
         await logUsage({ userId: ctx.userId, kind: "action", refId, creditsCharged: 0, inputSummary: input, status: "error" });
         return errorResult(e);
       }
