@@ -151,6 +151,7 @@ function startScene() {
   }
 
   function onClick(event) {
+    if (window.getSelection().toString() !== "") return;
     const index = animalAt(event);
     if (index === -1) return;
     document.getElementById(`dept-${DEPARTMENTS[index].name.toLowerCase()}`)?.scrollIntoView({ behavior: "smooth" });

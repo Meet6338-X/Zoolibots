@@ -1,0 +1,21 @@
+name: Website
+on:
+  pull_request:
+    paths: ["website/**"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  website:
+    name: Website build and test
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: website
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - run: bun install --frozen-lockfile
+      - run: bun run test
