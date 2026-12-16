@@ -60,18 +60,6 @@
   .credit-table td { padding: 16px 0; border-bottom: 1px solid var(--mist); vertical-align: top; }
   .credit-table td:first-child { font-family: var(--mono); font-size: 14px; color: var(--moss); width: 40%; padding-right: 20px; }
   .credit-table td:last-child { color: var(--muted); }
-  .rating { background: var(--ink); color: var(--paper); }
-  .rating p, .rating .eyebrow { color: var(--paper); }
-  .rating .eyebrow { color: var(--sun); }
-  .rating-grid { display: grid; grid-template-columns: 0.8fr 1.2fr; gap: 6vw; margin-top: 56px; align-items: start; }
-  .score { font-family: var(--display); font-weight: 800; font-size: clamp(140px, 22vw, 320px); line-height: 0.85; color: var(--sun); }
-  .score-row { display: flex; align-items: baseline; gap: 14px; white-space: nowrap; }
-  .out { font-family: var(--display); font-size: 40px; font-weight: 600; color: var(--paper); }
-  .rating dl { margin: 0; display: grid; gap: 0; }
-  .rating dt { font-family: var(--mono); font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--sun); margin-top: 28px; }
-  .rating dd { margin: 8px 0 0; font-size: 19px; line-height: 1.45; }
-  .verdict { font-family: var(--display); font-size: clamp(28px, 3.4vw, 44px); line-height: 1.3; margin-top: 40px; max-width: 24ch; color: var(--paper); }
-  .rating .note { font-family: var(--mono); font-size: 13px; color: #b9c2b4; margin-top: 40px; max-width: 70ch; }
   .cta { min-height: 0; justify-content: center; }
   .cta .actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 40px; }
   .btn { font-family: var(--mono); font-size: 15px; padding: 16px 22px; border: 2px solid var(--ink); color: var(--ink); text-decoration: none; background: transparent; }
@@ -80,7 +68,7 @@
   .btn:focus-visible { outline: 3px solid var(--sun); outline-offset: 3px; }
   footer { position: relative; z-index: 1; padding: 40px 7vw 60px; font-family: var(--mono); font-size: 13px; color: var(--muted); border-top: 1px solid var(--mist); }
   @media (max-width: 860px) {
-    .split, .rating-grid { grid-template-columns: 1fr; }
+    .split { grid-template-columns: 1fr; }
     .hero-foot, .cue { display: none; }
     section { padding: 10vh 6vw; }
     #hero { padding-top: 10vh; padding-bottom: 4vh; }
@@ -95,7 +83,6 @@
   }
   @media (max-width: 1100px) and (min-width: 861px) {
     section { padding: 10vh 6vw; }
-    .rating-grid { grid-template-columns: 1fr 1.2fr; gap: 4vw; }
   }
   @media (max-width: 560px) {
     p { font-size: 17px; }
@@ -106,9 +93,6 @@
     .credit-table td:first-child { width: auto; padding: 16px 0 4px; border-bottom: 0; }
     .credit-table td:last-child { padding-bottom: 16px; }
     .cta .actions .btn { flex: 1 1 100%; text-align: center; }
-    .rating dd { font-size: 17px; }
-    .score { font-size: clamp(96px, 34vw, 140px); }
-    .score-row { flex-wrap: wrap; white-space: normal; }
   }
   .btn { transition: background-color .18s ease-out, border-color .18s ease-out, color .18s ease-out; }
   .btn:not(.solid):hover { background: var(--ink); color: var(--paper); }
@@ -203,32 +187,11 @@
     </table>
   </section>
 
-  <section id="rating" class="rating">
-    <p class="eyebrow">First-principles rating</p>
-    <h2>Does the idea hold up?</h2>
-    <div class="rating-grid">
-      <div>
-        <div class="score-row"><span class="score">6.5</span><span class="out">/ 10</span></div>
-        <p class="verdict">Promising as a metered toolkit for founders, unproven as a replacement for a team.</p>
-      </div>
-      <dl>
-        <dt>Strongest assumption</dt>
-        <dd>Small-business owners will trust an AI deliverable enough to send it, file it, or publish it without rewriting it.</dd>
-        <dt>Biggest risk</dt>
-        <dd>One wrong GST invoice or tax answer can cost a customer far more than the credits they spent, so trust breaks fast unless accuracy is proven per output.</dd>
-        <dt>Next step</dt>
-        <dd>Build the wedge first on listings and proposals for one vertical, where a wrong output costs little. Add invoices only after accuracy is proven per output, and widen the catalog only after the share of deliverables sent unedited holds up.</dd>
-      </dl>
-    </div>
-    <p class="note">Our assessment from the Zoolibots README and code. It is not sourced market data. The score and verdict are judgment calls, stated so they can be challenged. The 6.5 holds only while owners send AI output unedited; it rises if invoice accuracy is proven per output and falls if a wrong tax answer reaches a customer.</p>
-  </section>
-
   <section id="cta" class="cta">
     <p class="eyebrow">Get started</p>
     <h2>Market, sell, money, run. From one laptop.</h2>
     <div class="actions">
       <a class="btn solid" href="#how">See how it runs</a>
-      <a class="btn" href="#rating">Read the rating</a>
     </div>
   </section>
 </main>
