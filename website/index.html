@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Zoolibots — Your business operations team in one command</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%232f5d46'/%3E%3C/svg%3E">
-<meta name="description" content="Zoolibots turns a business into a programmable organization: 66 expert skills, 22 executable actions, a CLI, an MCP server and a metered credit ledger.">
+<meta name="description" content="Thirteen departments on call: 66 expert skills, 22 executable actions, a CLI, an MCP server, and a ledger that counts every remote run. Free to run. Start with one command.">
 <link rel="stylesheet" href="./main.css">
 <style>
   :root {
@@ -23,7 +23,11 @@
   * { box-sizing: border-box; }
   html, body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--body); line-height: 1.55; }
   body { overflow-x: hidden; }
-  #stage { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+  #stage { position: absolute; inset: 0; z-index: -1; pointer-events: auto; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
+  #stage:active { cursor: grabbing; }
+  #stage canvas { display: block; touch-action: pan-y; }
+  #hero { pointer-events: none; }
+  #hero > :not(#stage) { pointer-events: auto; }
   main { position: relative; z-index: 1; }
   section { position: relative; min-height: 100vh; padding: 12vh 7vw; display: flex; flex-direction: column; justify-content: center; }
   .eyebrow { font-family: var(--mono); font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--moss); margin: 0 0 18px; }
@@ -33,11 +37,25 @@
   h3 { font-size: 28px; font-weight: 600; letter-spacing: 0; }
   p { margin: 0; max-width: 60ch; font-size: 18px; color: var(--ink); }
   .lede { font-size: clamp(20px, 2.2vw, 28px); line-height: 1.35; max-width: 34ch; margin-top: 28px; }
-  #hero { padding-top: 8vh; padding-bottom: 4vh; }
+  #hero { min-height: 100vh; min-height: 100svh; padding: 0; display: block; }
+  #hero .cue { position: absolute; left: 50%; bottom: 3vh; transform: translateX(-50%); margin: 0; pointer-events: none; }
+  #intro { min-height: 0; padding-top: 14vh; padding-bottom: 14vh; }
   .hero-foot { position: absolute; left: 7vw; bottom: 3vh; font-family: var(--mono); font-size: 13px; color: var(--muted); }
-  .zoo-index ul { list-style: none; margin: 32px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 18px; max-width: 60ch; }
-  .zoo-index a { display: inline-block; padding: 4px 0; font-family: var(--mono); font-size: 13px; color: var(--moss); text-decoration: underline; text-underline-offset: 3px; }
+  .next { margin-top: 40px; max-width: 46ch; }
+  .next a { display: inline-block; padding: 12px 0; font-family: var(--mono); font-size: 16px; font-weight: 600; line-height: 1.45; color: #a8431b; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; transition: color .18s ease-out; }
+  .next a::after { content: " \2192"; display: inline-block; transition: transform .18s ease-out; }
+  .next a:hover { color: var(--ink); }
+  .next a:hover::after { transform: translateX(4px); }
+  .next a:focus-visible { outline: 3px solid var(--sun); outline-offset: 3px; background: var(--ink); color: var(--paper); text-decoration: none; }
+  .zoo-index { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .zoo-index:focus-within { position: fixed; left: 16px; right: 16px; bottom: 16px; width: auto; height: auto; margin: 0; padding: 14px 16px; overflow: visible; clip-path: none; white-space: normal; z-index: 20; background: var(--ink); max-height: 40vh; overflow-y: auto; }
+  .zoo-index ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 18px; }
+  .zoo-index a { display: inline-block; padding: 6px 0; font-family: var(--mono); font-size: 14px; color: var(--paper); text-decoration: underline; text-underline-offset: 3px; }
   .zoo-index a:focus-visible { outline: 3px solid var(--sun); outline-offset: 3px; }
+  @media (max-width: 560px) {
+    .zoo-index ul { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+    .zoo-index a { font-size: 13px; padding: 5px 0; }
+  }
   .cue { font-family: var(--mono); font-size: 13px; color: var(--muted); margin-top: 40px; }
   .stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0; margin-top: 56px; border-top: 2px solid var(--ink); }
   .stat { padding: 22px 22px 0 0; }
@@ -69,21 +87,12 @@
   footer { position: relative; z-index: 1; padding: 40px 7vw 60px; font-family: var(--mono); font-size: 13px; color: var(--muted); border-top: 1px solid var(--mist); }
   @media (max-width: 860px) {
     .split { grid-template-columns: 1fr; }
-    .hero-foot, .cue { display: none; }
+    .hero-foot { display: none; }
     section { padding: 10vh 6vw; }
-    #hero { padding-top: 10vh; padding-bottom: 4vh; }
-    #stage { position: relative; inset: auto; order: 2; width: 100%; height: 300px; z-index: 0; margin-top: 32px; }
-  }
-  @media (min-width: 861px) {
-    #hero { min-height: 220vh; justify-content: flex-start; }
-    #stage { position: sticky; inset: 0 auto auto 0; width: 100vw; height: 100vh; margin: -8vh 0 0 -7vw; }
-    #stage + * { margin-top: -92vh; }
-    #hero h1 { font-size: clamp(48px, 6.2vw, 96px); }
-    #hero .lede { max-width: 26ch; }
   }
   @media (max-width: 1100px) and (min-width: 861px) {
     section { padding: 10vh 6vw; }
-  }
+    }
   @media (max-width: 560px) {
     p { font-size: 17px; }
     .stat-row { grid-template-columns: 1fr 1fr; }
@@ -93,6 +102,10 @@
     .credit-table td:first-child { width: auto; padding: 16px 0 4px; border-bottom: 0; }
     .credit-table td:last-child { padding-bottom: 16px; }
     .cta .actions .btn { flex: 1 1 100%; text-align: center; }
+        }
+  @media (max-width: 400px) {
+    h1 { font-size: 46px; }
+    h2 { font-size: 38px; }
   }
   .btn { transition: background-color .18s ease-out, border-color .18s ease-out, color .18s ease-out; }
   .btn:not(.solid):hover { background: var(--ink); color: var(--paper); }
@@ -101,7 +114,7 @@
   @media (prefers-reduced-motion: no-preference) {
     @supports (animation-timeline: view()) {
       @keyframes rise { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
-      section:not(#hero) > *, .dept, .flow li {
+      section:not(#hero) > *:not(.next):not(.actions), .dept, .flow li {
         animation: rise linear both;
         animation-timeline: view();
         animation-range: entry 0% entry 30%;
@@ -119,12 +132,13 @@
 <main>
   <section id="hero">
     <div id="stage" data-scene aria-hidden="true"></div>
-    <p class="eyebrow">Zoolibots · v4.1</p>
-    <h1>Your business operations team in one command.</h1>
-    <p class="lede">Zoolibots is a company in a box: 66 expert skills, 22 executable actions, a CLI, an MCP server, and a credit ledger that meters every remote run.</p>
     <nav class="zoo-index" aria-label="Zoo animals and their departments"><ul><li><a href="#dept-marketing">Fox · Marketing</a></li><li><a href="#dept-sales">Shark · Sales</a></li><li><a href="#dept-finance">Cash Cow · Finance</a></li><li><a href="#dept-operations">Bee · Operations</a></li><li><a href="#dept-strategy">Owl · Strategy</a></li><li><a href="#dept-startups">Unicorn · Startups</a></li><li><a href="#dept-leadership">Elephant · Leadership</a></li><li><a href="#dept-consulting">Chameleon · Consulting</a></li><li><a href="#dept-risk">Black Swan · Risk</a></li><li><a href="#dept-engineering">Beaver · Engineering</a></li></ul></nav>
-    <p class="cue">scroll ↓</p>
-    <div class="hero-foot">Market → Sell → Money → Run</div>
+  </section>
+
+  <section id="intro">
+    <h1>Your business operations team in one command.</h1>
+    <p class="lede">Stop stitching together loose scripts and black-box prompts. This is a complete operating system for agentic work: specialized domains and runnable actions governed by a single, transparent runtime. Open to read, free to run. One command to initialize.</p>
+    <p class="next"><a href="https://github.com/Meet6338-X/Zoolibots#quickstart">Get Zoolibots free and run your first action today</a></p>
   </section>
 
   <section id="problem">
@@ -135,6 +149,7 @@
       <div class="stat"><b>13</b><span>departments in the Zoolibots catalog</span></div>
       <div class="stat"><b>22</b><span>executable actions</span></div>
     </div>
+    <p class="next"><a href="https://github.com/Meet6338-X/Zoolibots#quickstart">Pick the job you dread most and run it through Zoolibots today</a></p>
   </section>
 
   <section id="org">
@@ -156,6 +171,7 @@
       <div class="dept" id="dept-risk"><h3>Risk</h3><p>See the black swan before it lands.</p><em>Black Swan · 1 skill</em></div>
       <div class="dept" id="dept-engineering"><h3>Engineering</h3><p>Run projects and technical work without chaos.</p><em>Beaver · 1 skill</em></div>
     </div>
+    <p class="next"><a href="https://github.com/Meet6338-X/Zoolibots#quickstart">Find the animal for your worst job, then put it to work</a></p>
   </section>
 
   <section id="how">
@@ -174,24 +190,29 @@
         <li><div><h3>Failures refund</h3><p>A failed run writes a refund and an error usage event. Nothing is billed for a broken output.</p></div></li>
       </ol>
     </div>
+    <p class="next"><a href="https://github.com/Meet6338-X/Zoolibots#quickstart">Install the CLI, add your own AI key, and run both commands above</a></p>
   </section>
 
   <section id="credits">
     <p class="eyebrow">Pricing logic</p>
     <h2>Pay for output, not seats.</h2>
+    <p class="lede">The CLI is free and runs on your own AI key. Credits only meter remote runs. Zoolibots drafts the invoice, the listing, the plan; you read every output before it leaves your desk.</p>
     <table class="credit-table" aria-label="Credit cost by run type">
       <tr><td>Skill run</td><td>1 credit by default.</td></tr>
       <tr><td>Action run</td><td>Each action sets its own cost, from 1 to 25 credits. 5 is the fallback when an action sets none. Tier 2 and tier 3 actions are not billed yet, because their live provider clients are not built.</td></tr>
       <tr><td>Admin override</td><td>POST /v1/admin/pricing writes a database override, so prices change without a release.</td></tr>
       <tr><td>Resolution order</td><td>Database override, then action frontmatter, then the default. Skills skip the frontmatter step.</td></tr>
     </table>
+    <p class="next"><a href="https://github.com/Meet6338-X/Zoolibots#quickstart">Start on the free CLI, then add remote runs when one machine stops being enough</a></p>
   </section>
 
   <section id="cta" class="cta">
-    <p class="eyebrow">Get started</p>
-    <h2>Market, sell, money, run. From one laptop.</h2>
+    <p class="eyebrow">Your move</p>
+    <h2>Stop hiring for every gap. Wire your systems to the zoo.</h2>
+    <p class="lede">No signup wall and no paywall on this site. Take the code, point it at your own AI key, and let each department run as a repeatable system: sequences, proposals, listings, audits. Scale by adding actions and MCP clients, not headcount.</p>
     <div class="actions">
-      <a class="btn solid" href="#how">See how it runs</a>
+      <a class="btn solid" href="https://github.com/Meet6338-X/Zoolibots#quickstart">Get Zoolibots, free and Apache 2.0</a>
+      <a class="btn" href="#how">See how it runs</a>
     </div>
   </section>
 </main>
