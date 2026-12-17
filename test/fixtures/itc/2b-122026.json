@@ -1,0 +1,86 @@
+{
+  "data": {
+    "gstin": "27AAAPZ0001Z1Z5",
+    "rtnprd": "122026",
+    "version": "1.0",
+    "gendt": "14-01-2027",
+    "docdata": {
+      "b2b": [
+        {
+          "ctin": "27AABCS1111A1Z3",
+          "trdnm": "SHREE STEEL TRADERS",
+          "supprd": "122026",
+          "supfildt": "11-01-2027",
+          "inv": [
+            {
+              "inum": "SST/25-26/0131",
+              "dt": "10-11-2026",
+              "typ": "R",
+              "val": 47200,
+              "pos": "27",
+              "rev": "N",
+              "itcavl": "Y",
+              "rsn": "",
+              "txval": 40000,
+              "igst": 0,
+              "cgst": 3600,
+              "sgst": 3600,
+              "cess": 0,
+              "items": [
+                {
+                  "num": 1,
+                  "rt": 18,
+                  "txval": 40000,
+                  "igst": 0,
+                  "cgst": 3600,
+                  "sgst": 3600,
+                  "cess": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "ctin": "27AABCD4444D1Z5",
+          "trdnm": "DECCAN LOGISTICS",
+          "supprd": "122026",
+          "supfildt": "11-01-2027",
+          "inv": [
+            {
+              "inum": "DL/960",
+              "dt": "05-12-2026",
+              "typ": "R",
+              "val": 9440,
+              "pos": "27",
+              "rev": "N",
+              "itcavl": "Y",
+              "rsn": "",
+              "txval": 8000,
+              "igst": 0,
+              "cgst": 720,
+              "sgst": 720,
+              "cess": 0,
+              "items": [
+                {
+                  "num": 1,
+                  "rt": 18,
+                  "txval": 8000,
+                  "igst": 0,
+                  "cgst": 720,
+                  "sgst": 720,
+                  "cess": 0
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "cdnr": [],
+      "b2ba": [],
+      "cdnra": [],
+      "isd": [],
+      "impg": [],
+      "impgsez": []
+    }
+  }
+}

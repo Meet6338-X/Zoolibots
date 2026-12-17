@@ -1,0 +1,306 @@
+{
+  "data": {
+    "gstin": "27AAAPZ0001Z1Z5",
+    "rtnprd": "112026",
+    "version": "1.0",
+    "gendt": "14-12-2026",
+    "docdata": {
+      "b2b": [
+        {
+          "ctin": "27AABCS1111A1Z3",
+          "trdnm": "SHREE STEEL TRADERS",
+          "supprd": "112026",
+          "supfildt": "11-12-2026",
+          "inv": [
+            {
+              "inum": "SST/25-26/0114",
+              "dt": "03-11-2026",
+              "typ": "R",
+              "val": 118000,
+              "pos": "27",
+              "rev": "N",
+              "itcavl": "Y",
+              "rsn": "",
+              "txval": 100000,
+              "igst": 0,
+              "cgst": 9000,
+              "sgst": 9000,
+              "cess": 0,
+              "items": [
+                {
+                  "num": 1,
+                  "rt": 18,
+                  "txval": 100000,
+                  "igst": 0,
+                  "cgst": 9000,
+                  "sgst": 9000,
+                  "cess": 0
+                }
+              ]
+            },
+            {
+              "inum": "INV-42",
+              "dt": "05-11-2026",
+              "typ": "R",
+              "val": 59000,
+              "pos": "27",
+              "rev": "N",
+              "itcavl": "Y",
+              "rsn": "",
+              "txval": 50000,
+              "igst": 0,
+              "cgst": 4500,
+              "sgst": 4500,
+              "cess": 0,
+              "items": [
+                {
+                  "num": 1,
+                  "rt": 18,
+                  "txval": 50000,
+                  "igst": 0,
+                  "cgst": 4500,
+                  "sgst": 4500,
+                  "cess": 0
+                }
+              ]
+            },
+            {
+              "inum": "SST/25-26/0150",
+              "dt": "18-11-2026",
+              "typ": "R",
+              "val": 11800,
+              "pos": "27",
+              "rev": "N",
+              "itcavl": "Y",
+              "rsn": "",
+              "txval": 10000,
+              "igst": 0,
+              "cgst": 900,
+              "sgst": 900,
+              "cess": 0,
+              "items": [
+                {
+                  "num": 1,
+                  "rt": 18,
+                  "txval": 10000,
+                  "igst": 0,
+                  "cgst": 900,
+                  "sgst": 900,
+                  "cess": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "ctin": "27AABCB2222B1Z1",
+          "trdnm": "BHARAT PACKAGING",
+          "supprd": "112026",
+          "supfildt": "11-12-2026",
+          "inv": [
+            {
+              "inum": "207",
+              "dt": "06-11-2026",
+              "typ": "R",
+              "val": 23600,
+              "pos": "27",
+              "rev": "N",
+              "itcavl": "Y",
+              "rsn": "",
+              "txval": 20000,
+              "igst": 0,
+              "cgst": 1800,
+              "sgst": 1800,
+              "cess": 0,
+              "items": [
+                {
+                  "num": 1,
+                  "rt": 18,
+                  "txval": 20000,
+                  "igst": 0,
+                  "cgst": 1800,
+                  "sgst": 1800,
+                  "cess": 0
+                }
+              ]
+            },
+            {
+              "inum": "BP-0311",
+              "dt": "07-11-2026",
+              "typ": "R",
+              "val": 58000,
+              "pos": "27",
+              "rev": "N",
+              "itcavl": "Y",
+              "rsn": "",
+              "txval": 50000,
+              "igst": 0,
+              "cgst": 4000,
+              "sgst": 4000,
+              "cess": 0,
+              "items": [
+                {
+                  "num": 1,
+                  "rt": 18,
+                  "txval": 50000,
+                  "igst": 0,
+                  "cgst": 4000,
+                  "sgst": 4000,
+                  "cess": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "ctin": "24AABCC3333C1Z9",
+          "trdnm": "GUJARAT CHEMICALS",
+          "supprd": "112026",
+          "supfildt": "11-12-2026",
+          "inv": [
+            {
+              "inum": "GC/7781",
+              "dt": "14-11-2026",
+              "typ": "R",
+              "val": 35400,
+              "pos": "24",
+              "rev": "N",
+              "itcavl": "Y",
+              "rsn": "",
+              "txval": 30000,
+              "igst": 5400,
+              "cgst": 0,
+              "sgst": 0,
+              "cess": 0,
+              "items": [
+                {
+                  "num": 1,
+                  "rt": 18,
+                  "txval": 30000,
+                  "igst": 5400,
+                  "cgst": 0,
+                  "sgst": 0,
+                  "cess": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "ctin": "27AABCD4444D1Z5",
+          "trdnm": "DECCAN LOGISTICS",
+          "supprd": "112026",
+          "supfildt": "11-12-2026",
+          "inv": [
+            {
+              "inum": "DL889",
+              "dt": "08-11-2026",
+              "typ": "R",
+              "val": 23600,
+              "pos": "27",
+              "rev": "N",
+              "itcavl": "Y",
+              "rsn": "",
+              "txval": 20000,
+              "igst": 0,
+              "cgst": 1800,
+              "sgst": 1800,
+              "cess": 0,
+              "items": [
+                {
+                  "num": 1,
+                  "rt": 18,
+                  "txval": 20000,
+                  "igst": 0,
+                  "cgst": 1800,
+                  "sgst": 1800,
+                  "cess": 0
+                }
+              ]
+            },
+            {
+              "inum": "DL/901",
+              "dt": "15-11-2026",
+              "typ": "R",
+              "val": 11800,
+              "pos": "27",
+              "rev": "N",
+              "itcavl": "N",
+              "rsn": "P",
+              "txval": 10000,
+              "igst": 0,
+              "cgst": 900,
+              "sgst": 900,
+              "cess": 0,
+              "items": [
+                {
+                  "num": 1,
+                  "rt": 18,
+                  "txval": 10000,
+                  "igst": 0,
+                  "cgst": 900,
+                  "sgst": 900,
+                  "cess": 0
+                }
+              ]
+            },
+            {
+              "inum": "DL/0950",
+              "dt": "05-11-2026",
+              "typ": "R",
+              "val": 17700,
+              "pos": "27",
+              "rev": "N",
+              "itcavl": "Y",
+              "rsn": "",
+              "txval": 15000,
+              "igst": 0,
+              "cgst": 1350,
+              "sgst": 1350,
+              "cess": 0,
+              "items": [
+                {
+                  "num": 1,
+                  "rt": 18,
+                  "txval": 15000,
+                  "igst": 0,
+                  "cgst": 1350,
+                  "sgst": 1350,
+                  "cess": 0
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "cdnr": [
+        {
+          "ctin": "27AABCD4444D1Z5",
+          "trdnm": "DECCAN LOGISTICS",
+          "supprd": "112026",
+          "supfildt": "11-12-2026",
+          "nt": [
+            {
+              "ntnum": "CN-12",
+              "dt": "20-11-2026",
+              "typ": "C",
+              "val": 1180,
+              "txval": 1000,
+              "igst": 0,
+              "cgst": 90,
+              "sgst": 90,
+              "cess": 0,
+              "itcavl": "Y",
+              "rsn": ""
+            }
+          ]
+        }
+      ],
+      "b2ba": [],
+      "cdnra": [],
+      "isd": [],
+      "impg": [],
+      "impgsez": []
+    }
+  }
+}
