@@ -1,4 +1,3 @@
-import { daysBetween } from "./deadline.ts";
 import { formatRupees, itcOf } from "./money.ts";
 import { finYearOf, invoiceKeyNoFy, panOf } from "./normalise.ts";
 import type { LedgerStatus, RegisterInvoice, TwoBInvoice } from "./types.ts";
@@ -24,6 +23,7 @@ export interface MatchOptions {
 }
 
 const DATE_WINDOW_DAYS = 3;
+const DAY_MS = 86_400_000;
 const AMOUNT_HEADS = ["taxable", "igst", "cgst", "sgst", "cess"] as const;
 
 type Invoice = RegisterInvoice | TwoBInvoice;
@@ -34,7 +34,8 @@ function sortKey(row: Invoice): string {
   return `${row.supplierGstin}|${row.invoiceDate}|${row.invoiceKey}|${row.invoiceNo}|${amounts}|${source}`;
 }
 
-function canonical<T extends Invoice>(rows: ReadonlyArray<T>): T[] {
+/** Register or 2B rows in a fixed order independent of input order. */
+export function canonical<T extends Invoice>(rows: ReadonlyArray<T>): T[] {
   return rows
     .map((row) => ({ row, key: sortKey(row) }))
     .sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0))
@@ -62,6 +63,8 @@ function plural(days: number): string {
 /**
  * Match purchase-register invoices against GSTR-2B rows, tier by tier (docs/brain/10-phase1-plan.md, PR 2).
  * Each 2B row is used at most once. Inputs are sorted canonically first, so the output does not depend on input order.
+ * T1 also accepts the neighbouring financial year within ±3 days, so 31 March vs 1 April stays an exact match.
+ * T4 needs a one-to-one pairing: exactly one candidate for the register row, claimed by no other register row.
  */
 export function match<R extends RegisterInvoice>(
   register: ReadonlyArray<R>,
@@ -74,13 +77,22 @@ export function match<R extends RegisterInvoice>(
   const used: boolean[] = Array.from({ length: pool.length }, () => false);
   const results: Array<MatchResult<R> | undefined> = Array.from({ length: rows.length });
 
+  const dayNumbers = new Map<string, number>();
+  const dayOf = (row: Invoice): number => {
+    let day = dayNumbers.get(row.invoiceDate);
+    if (day === undefined) {
+      day = Math.round(Date.parse(row.invoiceDate) / DAY_MS);
+      dayNumbers.set(row.invoiceDate, day);
+    }
+    return day;
+  };
   const sameAmounts = (a: Invoice, b: Invoice) => AMOUNT_HEADS.every((head) => Math.abs(a[head] - b[head]) <= tolerance);
-  const dayGap = (a: Invoice, b: Invoice) => Math.abs(daysBetween(a.invoiceDate, b.invoiceDate));
+  const dayGap = (a: Invoice, b: Invoice) => Math.abs(dayOf(a) - dayOf(b));
 
-  const byInvoice = indexBy(pool, (row) => `${row.supplierGstin}|${finYearOf(row.invoiceDate)}|${row.invoiceKey}`);
+  const byInvoice = indexBy(pool, (row) => `${row.supplierGstin}|${row.invoiceKey}`);
   const byInvoiceNoFy = indexBy(pool, (row) => `${row.supplierGstin}|${invoiceKeyNoFy(row.invoiceNo)}`);
   const byPan = indexBy(pool, (row) => `${panOf(row.supplierGstin)}|${invoiceKeyNoFy(row.invoiceNo)}`);
-  const bySupplier = indexBy(pool, (row) => row.supplierGstin);
+  const bySupplierDay = indexBy(pool, (row) => `${row.supplierGstin}|${dayOf(row)}`);
 
   const at = (position: number): TwoBInvoice => {
     const found = pool[position];
@@ -131,7 +143,11 @@ export function match<R extends RegisterInvoice>(
   };
 
   pass(1, (row) => {
-    const [position] = candidates(row, byInvoice.get(`${row.supplierGstin}|${finYearOf(row.invoiceDate)}|${row.invoiceKey}`), () => true);
+    const [position] = candidates(
+      row,
+      byInvoice.get(`${row.supplierGstin}|${row.invoiceKey}`),
+      (found) => finYearOf(found.invoiceDate) === finYearOf(row.invoiceDate) || dayGap(row, found) <= DATE_WINDOW_DAYS,
+    );
     if (position === undefined) {
       return null;
     }
@@ -159,16 +175,28 @@ export function match<R extends RegisterInvoice>(
     return position === undefined ? null : { position, reason: "same PAN, different GSTIN" };
   });
 
-  pass(4, (row) => {
-    const found = candidates(
-      row,
-      bySupplier.get(row.supplierGstin),
-      (candidate) => dayGap(row, candidate) <= DATE_WINDOW_DAYS && sameAmounts(row, candidate),
-    );
+  const t4Candidates = new Map<number, number[]>();
+  const claims = new Map<number, number>();
+  rows.forEach((row, index) => {
+    if (results[index]) {
+      return;
+    }
+    const nearby: number[] = [];
+    for (let offset = -DATE_WINDOW_DAYS; offset <= DATE_WINDOW_DAYS; offset += 1) {
+      nearby.push(...(bySupplierDay.get(`${row.supplierGstin}|${dayOf(row) + offset}`) ?? []));
+    }
+    const found = candidates(row, nearby, (candidate) => sameAmounts(row, candidate));
+    t4Candidates.set(index, found);
+    for (const position of found) {
+      claims.set(position, (claims.get(position) ?? 0) + 1);
+    }
+  });
+  rows.forEach((row, index) => {
+    const found = t4Candidates.get(index) ?? [];
     const [position] = found;
-    return found.length === 1 && position !== undefined
-      ? { position, reason: "number differs, same supplier/date±3/amounts" }
-      : null;
+    if (found.length === 1 && position !== undefined && claims.get(position) === 1) {
+      results[index] = settle(row, position, 4, "number differs, same supplier/date±3/amounts");
+    }
   });
 
   return {

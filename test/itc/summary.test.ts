@@ -1,13 +1,13 @@
 import { describe, expect, test } from "bun:test";
 import { carryForward } from "../../src/itc/ledger.ts";
-import { match } from "../../src/itc/match.ts";
 import { stuckBySupplier } from "../../src/itc/summary.ts";
 import { fixture2b, fixtureRegister } from "./fixtures.ts";
 
 describe("stuckBySupplier", () => {
-  const entries = carryForward(
+  const { entries } = carryForward(
     [],
-    match(fixtureRegister("register-112026-tally.csv"), fixture2b("2b-112026.json")),
+    fixtureRegister("register-112026-tally.csv"),
+    fixture2b("2b-112026.json"),
     "112026",
     "2026-12-14",
   );

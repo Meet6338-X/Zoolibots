@@ -14,12 +14,19 @@ export function itcDeadline(finYear: FinYear): string {
   return `${Number(start[1]) + 1}-11-30`;
 }
 
+export function assertIsoDate(value: string): void {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || Number.isNaN(Date.parse(value))) {
+    throw new RangeError(`"${value}" is not an ISO date like 2026-12-14`);
+  }
+}
+
 /** Whole days from one ISO date to another; negative when `to` is earlier. */
-export function daysBetween(from: string, to: string): number {
+function daysBetween(from: string, to: string): number {
   return Math.round((Date.parse(to) - Date.parse(from)) / DAY_MS);
 }
 
 /** True from `windowDays` before the deadline onwards, including after it has passed. */
 export function isAtRisk(entry: { finYear: FinYear }, today: string, windowDays = 60): boolean {
+  assertIsoDate(today);
   return daysBetween(today, itcDeadline(entry.finYear)) <= windowDays;
 }

@@ -106,6 +106,60 @@ describe("match rules", () => {
     expect(match([fyPrefixed], [twoBRow({ invoiceDate: "2026-11-07", taxable: 1 })]).results[0]?.status).toBe("MISSING");
   });
 
+  test("an ITC-blocked 2B row overrides a probable match", () => {
+    const otherNumber = twoBRow({ invoiceNo: "Z-9", invoiceKey: "Z9", itcAvailable: false, reason: "C" });
+    expect(match([registerRow()], [otherNumber]).results[0]).toMatchObject({
+      status: "ITC_BLOCKED",
+      tier: 4,
+      reason: "ITC not available in 2B (reason C)",
+    });
+  });
+
+  test("T2 with different amounts is an AMOUNT_MISMATCH", () => {
+    const fyPrefixed = registerRow({ invoiceNo: "25-26/A-1", invoiceKey: "2526A1" });
+    expect(match([fyPrefixed], [twoBRow({ cgst: 8_000 })]).results[0]).toMatchObject({
+      status: "AMOUNT_MISMATCH",
+      tier: 2,
+      reason: "FY prefix ignored; amounts differ: ITC ₹180.00 in books, ₹170.00 in 2B",
+    });
+  });
+
+  test("T3 needs the amounts to agree", () => {
+    const otherState = twoBRow({ supplierGstin: "24AABCS1111A1Z1" });
+    expect(match([registerRow()], [otherState]).results[0]?.status).toBe("PROBABLE");
+    expect(match([registerRow()], [{ ...otherState, cgst: 1 }]).results[0]?.status).toBe("MISSING");
+  });
+
+  test("T4 leaves both rows MISSING when two register rows could claim the same 2B row", () => {
+    const rent = [registerRow({ invoiceNo: "R-5", invoiceKey: "R5" }), registerRow({ invoiceNo: "R-6", invoiceKey: "R6", sourceRow: 3 })];
+    const result = match(rent, [twoBRow({ invoiceNo: "Z-7", invoiceKey: "Z7" })]);
+    expect(result.results.map((entry) => entry.status)).toEqual(["MISSING", "MISSING"]);
+    expect(result.extraIn2b.map((row) => row.invoiceNo)).toEqual(["Z-7"]);
+  });
+
+  test("T1 stays exact across 31 March / 1 April", () => {
+    const march = registerRow({ invoiceDate: "2026-03-31" });
+    expect(match([march], [twoBRow({ invoiceDate: "2026-04-01" })]).results[0]).toMatchObject({
+      status: "IN_2B",
+      tier: 1,
+      reason: "exact, date differs by 1 day",
+    });
+  });
+
+  test("one supplier with 5,000 × 5,000 unrelated invoices still matches in under a second", () => {
+    const days = (index: number) => `2026-${String((index % 12) + 1).padStart(2, "0")}-${String((index % 28) + 1).padStart(2, "0")}`;
+    const books = Array.from({ length: 5_000 }, (_, index) =>
+      registerRow({ invoiceNo: `B/${index}`, invoiceKey: `B${index}`, invoiceDate: days(index), sourceRow: index + 2, taxable: 100_000 + index }),
+    );
+    const portal = Array.from({ length: 5_000 }, (_, index) =>
+      twoBRow({ invoiceNo: `P/${index}`, invoiceKey: `P${index}`, invoiceDate: days(index + 3), taxable: 100_000 + index }),
+    );
+    const started = performance.now();
+    const result = match(books, portal);
+    expect(performance.now() - started).toBeLessThan(1_000);
+    expect(result.results).toHaveLength(5_000);
+  });
+
   test("5,000 × 5,000 rows match in under a second", () => {
     const suppliers = Array.from({ length: 250 }, (_, index) => `27S${String(index).padStart(4, "0")}XXXXX1Z5`);
     const big2b = Array.from({ length: 5_000 }, (_, index) =>
